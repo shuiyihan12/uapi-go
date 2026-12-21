@@ -35,7 +35,7 @@ build: deps clean-binaries ## Build all command binaries into bin/
 	done
 
 test: deps ## Run the repository test suite
-	$(GO) test ./test/...
+	$(GO) test ./...
 
 lint: ## Check formatting and run go vet
 	@files="$$(gofmt -l . | grep -v '^pkg/generated/' | grep -v '^vendor/' || true)"; \
@@ -74,7 +74,7 @@ dev: ## Run the daemon from source using ENV_FILE (default: .env)
 release: all ## Create a release archive (VERSION=... overrides the version)
 	@release_dir="release/uapi-go-$(VERSION)"; \
 	mkdir -p "$$release_dir"; \
-	cp -r $(BIN_DIR) README.md scripts wsdl "$$release_dir/"; \
+	cp -r $(BIN_DIR) README.md README.zh-CN.md docs skills scripts wsdl "$$release_dir/"; \
 	tar -czf "release/uapi-go-$(VERSION).tar.gz" -C release "uapi-go-$(VERSION)"; \
 	echo "[SUCCESS] release/uapi-go-$(VERSION).tar.gz"
 

@@ -5,8 +5,8 @@
 #   docker compose logs -f uapi-go
 #
 # Configuration comes from .env in the repo root (copy it from
-# .env.example). The gateway holds no Travelport credentials: auth is passed
-# through per business request via the Authorization header; the
+# .env.example). REST uses per-request Travelport credentials; optional MCP
+# obtains its API keys and Travelport account from the same environment. The
 # container-level health check only probes the process self-check (/ready).
 services:
   uapi-go:
@@ -26,14 +26,14 @@ services:
     ports:
       - "${PORT:-8080}:8080"
     # Runtime parameters come from environment variables (the daemon supports
-    # the UAPI_* family; see README §6).
+    # the UAPI_* family and optional TRAVELPORT_* MCP settings; see README).
     environment:
       UAPI_ENV: ${UAPI_ENV:-test}
       # Only for private environments (self-signed certificates); keep this
       # commented out in production.
       # UAPI_SKIP_TLS_VERIFY: "1"
       UAPI_ENDPOINT: ${UAPI_ENDPOINT:-https://apac.universal-api.travelport.com/B2BGateway/connect/uAPI}
-      # No code default: empty value means the SOAP UA header is omitted.
+      # Empty value uses the HTTP transport's default User-Agent behavior.
       # The real value lives in .env (copied from .env.example).
       UAPI_USER_AGENT: ${UAPI_USER_AGENT:-}
     env_file:

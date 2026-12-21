@@ -18,7 +18,7 @@
 2. **命名空间与端点不同**：产品预订类型可定义在 universal schema 中，但端口部署在产品服务上，必须按 WSDL 绑定选择地址（见 §4）。
 3. **契约易变**：Travelport 按版本交付 WSDL/XSD，字段和枚举会随版本变化。
 
-本项目把 UAPI 的这些 SOAP 操作封装成一个 **Go 编写的 REST / JSON 网关**：
+本项目通过 Go SDK、REST / JSON 网关和可选 MCP 服务封装 UAPI SOAP 操作。
 
 - 对外暴露稳定、好调用的 HTTP 接口（`POST /api/<domain>/<op>`）。
 - 对内保留 SOAP 的类型安全与报文可追溯性（原始 XML 按 trace_id 留痕）。
@@ -31,9 +31,11 @@
 ```mermaid
 flowchart TD
     caller["调用方<br/>(REST / JSON)"]
+    agent["Agent + Travelport Skill"]
 
     subgraph runtime["运行时链路"]
         api["pkg/api<br/>HTTP 接口层"]
+        mcp["internal/mcpgateway<br/>MCP / Streamable HTTP"]
         usecase["pkg/usecase<br/>业务用例层 (Facade)"]
         manager["pkg/manager<br/>服务管理层"]
         services["pkg/services/*<br/>SOAP 操作适配层"]
@@ -47,6 +49,7 @@ flowchart TD
         tool["tools/airxsdgen<br/>代码生成器"]
     end
 
+    agent --> mcp --> usecase
     caller --> api --> usecase --> manager --> services --> client --> uapi
     wsdl --> tool --> gen -. "类型与字段参考" .-> services
 ```
@@ -56,8 +59,9 @@ flowchart TD
 | 层 | 目录 | 只负责什么 | 不负责什么 |
 |---|---|---|---|
 | 进程入口 | `cmd/daemon` | 在单一 HTTP 端口（默认 `8080`）上装配运维端点（`/health` 等）与业务路由，创建 Facade / Handler | 任何业务或 SOAP 细节 |
+| MCP 接口层 | `internal/mcpgateway` | Bearer API Key 校验、工具注册、参数 Schema、强类型 JSON 解码、调用日志 | SOAP 协议及业务编排 |
 | HTTP 接口层 | `pkg/api` | 校验 method（仅 POST）、限制 body 大小、JSON 解码（拒绝未知字段）、timeout、错误 → HTTP 状态码、注册路由 | SOAP 字段语义、DTO 映射 |
-| 业务用例层 | `pkg/usecase` | 把 REST 入参映射到 SOAP 请求结构；隔离外部 REST 契约与上游 SOAP 契约；调用 `ServiceManager` 取服务实例。**透传型 Facade 标记为「可折叠层」**：无业务逻辑时仅为薄包装，后续需要校验 / 编排时就地生长，不跨层改动 | 直接拼 XML、HTTP 传输 |
+| 业务用例层 | `pkg/usecase` | 复用生成请求与响应类型，执行校验与业务编排；调用 `ServiceManager` 取服务实例。**透传型 Facade 标记为「可折叠层」**：无业务逻辑时仅为薄包装，后续需要校验 / 编排时就地生长，不跨层改动 | 直接拼 XML、HTTP 传输 |
 | 服务管理层 | `pkg/manager` | 各上游 Service 实例的创建、懒加载与缓存；通过类型安全泛型 `manager.Get[T](m, key)` + 工厂注册表 `buildServiceFactories` 暴露（新增域只需追加一条注册，无需新增 getter，符合开闭原则） | 业务逻辑 |
 | SOAP 适配层 | `pkg/services/*` | 定义并组装每个 PortType 的 SOAP 请求 / 响应结构，补齐命名空间，调用 `pkg/client` | REST 协议、鉴权头透传 |
 | SOAP 传输层 | `pkg/client` | 组装 Envelope、注入 `Authorization`、超时 / TLS / 连接池、XML 日志、解析 SOAP Fault | 业务字段含义 |
@@ -111,7 +115,7 @@ Go 是静态编译语言，本项目**不在运行时加载或解析 XSD**。上
 - **例外：`commonNN` 系保留版本号**（`common32/33/37/55`…）：各遗留域分别锚定自己的 common 版本，多版本真实并存。
 - 域类型 → 各自包（如 `air`、`hotel`、`rail`、`vehicle`、`universal`、`uprofile`…）。
 - 枚举 → 每个域包下的 `enums` 子包（如 `air/enums`）。
-- 保留 `xs:sequence` 顺序、完整命名空间 URI 的 `xml` tag，以及 snake_case 的 `json` tag。
+- 保留 `xs:sequence` 顺序、完整命名空间 URI 的 `xml` tag，以及 camelCase 的 `json` tag。
 
 每类 WSDL/XSD 的 Go 包（节选，版本号随甲方交付变化）：
 
@@ -236,22 +240,22 @@ flowchart LR
 
 ## 5. 请求 / 响应约定
 
-### 5.1 鉴权与区域（请求级，非启动级）
+### 5.1 REST 与 MCP 鉴权及区域
 
-鉴权与区域都是**请求级**配置，由调用方在**每个 HTTP 请求头**携带，经 `pkg/requestctx` 写入 context，从 `pkg/api` 一路透传到 `pkg/client` 的 SOAP 调用：
+REST 鉴权与区域由调用方在每个 HTTP 请求头携带，经 `pkg/requestctx` 写入 context，从 `pkg/api` 一路透传到 `pkg/client` 的 SOAP 调用：
 
 - **`Authorization`**：Travelport 鉴权头（如 `Basic xxx` / `Bearer xxx`），`pkg/client` 在每次 `Call` 时从 context 取出并原样透传给 UAPI。**不再使用启动期环境变量 `UAPI_AUTHORIZATION`**，同一个网关注理多个账号时各自在请求头区分。
 - **`X-UAPI-Region`**：区域 `americas` / `apac` / `emea`（仅 Production）。`pkg/client` 据此动态拼出端点 `https://<region>.universal-api.travelport.com/B2BGateway/connect/uAPI/<Service>`；不填则回退到 `UAPI_ENDPOINT`（默认 apac 生产环境）。
 
-> 这样设计让网关无状态化：鉴权与区域跟「请求」走，而不是跟「进程」走，多账号 / 多区域共存于同一网关时互不干扰。
+MCP 在同一 daemon 上注册 `/mcp`，由官方 MCP Go SDK 处理 Streamable HTTP 协议。`Authorization: Bearer <API Key>` 校验 `UAPI_MCP_API_KEYS` 中任意一个 Key。通过校验后，MCP 将部署环境的 `TRAVELPORT_AUTHORIZATION` 和 `TRAVELPORT_REGION` 写入请求 context，再调用与 REST 共用的 Facade。全部 MCP Key 共享该上游账户，Key 掩码前缀和摘要标识用于区分调用方。
 
 ### 5.2 请求级业务参数
 
-`TargetBranch`、`ProviderCode`、`OriginApplication`、`CIDBNumber` 等**由调用方在每个请求的 JSON body 里显式提供**，启动配置不再注入。这样同一个网关注多个 Branch / Provider 时互不干扰。
+REST 与 MCP 均使用 WSDL 生成类型对应的 JSON。`targetBranch`、`providerCode` 等按具体接口要求在请求体传递。MCP 在 `billingPointOfSaleInfo.originApplication` 缺省时按 `UAPI_ORIGIN_APPLICATION` 或 `UAPI` 兜底。工具的顶层 Schema 通过反射生成，嵌套对象的含义和示例见 [Travelport MCP Skill](../skills/travelport-mcp/SKILL.md)。
 
 ### 5.3 全局追踪 ID（trace_id）
 
-trace_id 优先来自调用方在请求头 `X-Trace-Id` 传入，未传时网关在入口自动生成（UUID v4）。它经 context 贯穿日志 `trace_id` 字段、出站 HTTP 头 `X-Trace-Id`、以及（仅当请求体 `TraceId` 为空时兜底注入的）请求体 `TraceId` 属性，用于全链路排障。网关在响应头 `X-Trace-Id` 回写本次实际使用的 trace_id。
+trace_id 优先来自调用方在请求头 `X-Trace-Id` 传入，未传时网关在入口自动生成（UUID v4）。它经 context 贯穿日志 `trace_id` 字段、出站 HTTP 头 `X-Trace-Id`、以及（仅当请求体 `TraceId` 为空时兜底注入的）请求体 `TraceId` 属性，用于全链路排障。REST 在响应头 `X-Trace-Id` 回写 trace_id，MCP 在工具结果的 `_meta.trace_id` 返回该值。
 
 该传播遵循 W3C Trace Context / OpenTelemetry 边界透传原则：trace 走 HTTP 头而非依请求体承载；网关不覆盖调用方在请求体里显式填写的 `TraceId` 业务值（兜底语义见 `common55.BaseCoreReq.InjectInfrastructure`，由生成器 `tools/airxsdgen` 统一生成）。
 
@@ -264,17 +268,18 @@ trace_id 优先来自调用方在请求头 `X-Trace-Id` 传入，未传时网关
 
 ### 5.5 响应结构
 
-- 通用接口（`registerPortHandler` 注册的全部路由）成功时直接写出上游 SOAP 响应的**强类型结构体**（`*XxxRsp`），字段为 snake_case 的 JSON，调用方可直接消费。
+- 通用接口（`registerPortHandler` 注册的全部路由）成功时直接写出上游 SOAP 响应的**强类型结构体**（`*XxxRsp`），字段为 camelCase 的 JSON，调用方可直接消费。
 - 请求体的 JSON 解码**拒绝未知字段**（`DisallowUnknownFields`），防止调用方拼错字段名而静默失效。
-- 上游 SOAP 的**原始 XML 报文保留在日志中**（按 `trace_id` 关联），便于核对 Travelport 报文；酒店 `search` / `details` 这类业务接口还做了显式 DTO 映射以提供更友好的字段。
+- 上游 SOAP 的**原始 XML 报文保留在日志中**（按 `trace_id` 关联），便于核对 Travelport 报文。酒店 `search` / `details` 返回带 `response` 包装层的 Facade 结果。
 
 ### 5.6 端口与端点
 
-业务接口与运维端点共用**单一 HTTP 端口**（默认 `8080`，`-port` / `PORT` 可改）：
+REST、MCP 与运维端点共用**单一 HTTP 端口**（默认 `8080`，`-port` / `PORT` 可改）：
 
 | 路径 | 方法 | 用途 |
 |---|---|---|
-| `/api/<domain>/<op>` | POST | 业务接口（181 个） |
+| `/api/<domain>/<op>` | POST | REST 业务接口（181 个） |
+| `/mcp` | Streamable HTTP | 配置 API Key 后启用的 MCP 工具入口（16 个） |
 | `/health` | GET | 对上游 System 服务发起真实 SystemPing；鉴权由探活方在请求头携带 `Authorization` 透传，失败返回 503 |
 | `/ready` | GET | 进程就绪自检 |
 | `/stats` | GET | 已创建服务统计（JSON） |
@@ -286,7 +291,7 @@ trace_id 优先来自调用方在请求头 `X-Trace-Id` 传入，未传时网关
 
 ### 5.7 运维就绪度
 
-- **健康检查（`/health`）真实反映上游可达性**：`ServiceManager.HealthCheck` 对 `System` 服务发起一次真实的 `SystemPing`，仅在 GDS 侧可达且返回成功时才返回 200。鉴权遵循「一切透传」原则——本网关不持有任何 Travelport 凭据，探活方在请求头携带 `Authorization`（与业务请求同一条透传链路）；未携带凭据时上游必然拒绝，`/health` 返回 503，这真实反映了「当前无法验证上游可达」。
+- **健康检查（`/health`）真实反映上游可达性**：`ServiceManager.HealthCheck` 对 `System` 服务发起一次真实的 `SystemPing`，仅在 GDS 侧可达且返回成功时才返回 200。探活使用独立的请求级鉴权，探活方在请求头携带 `Authorization`（与业务请求同一条透传链路）；未携带凭据时上游必然拒绝，`/health` 返回 503，这真实反映了「当前无法验证上游可达」。
 - **优雅关闭**：`cmd/daemon` 监听 `SIGINT` / `SIGTERM`，收到信号后先 `http.Server.Shutdown` 停止接入新请求、等待在途请求完成（15s 上限），再 `ServiceManager.Close` 释放各服务连接，最后退出。进程被 kill 时不再丢失在途请求。
 - **限流 / 熔断（待办）**：当前未在进程内限制并发 GDS 调用数，GDS 侧限流时可能短时打满连接池；后续可在 `pkg/client` 增加并发信号量（限流）与连续失败熔断，作为独立演进项。
 
@@ -328,7 +333,9 @@ uapi-go/
   pkg/client/        SOAP 传输层（Envelope / 鉴权 / 日志 / 错误）
   pkg/generated/ 生成的 Go 结构体（禁止手工改）
   pkg/trace/         全局 trace_id
-  internal/          日志、指标等内部基础设施
+  internal/mcpgateway/ MCP 接口层
+  internal/metrics/  Prometheus 指标
+  skills/travelport-mcp/ Agent 业务 Skill
   wsdl/              上游 WSDL/XSD 契约（按服务 / 版本归档）
   tools/airxsdgen/   代码生成器
   Makefile           构建 / 测试 / lint / 启动的统一入口

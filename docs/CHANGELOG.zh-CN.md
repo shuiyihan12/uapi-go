@@ -11,6 +11,21 @@
 
 ---
 
+## v0.55.7（2026-12-22）
+
+### 新增
+
+- 可选远程 MCP 服务 `/mcp`（Streamable HTTP），提供 16 个参考数据、System、酒店及 Universal Record 工具。
+- 多 API Key Bearer 鉴权，使用部署级 Travelport 凭据和区域，复用生成请求/响应类型与业务 Facade。
+- MCP 启动状态及请求响应日志，按 API Key 掩码前缀、摘要标识和 trace ID 关联调用。
+- `skills/travelport-mcp/` 提供 Agent 接入、业务流程、参数及脱敏响应示例。
+
+### 变更
+
+- `make test` 覆盖全部 Go 包，包括 MCP 回归测试；发布压缩包包含 Skill 和双语文档。
+
+---
+
 ## v0.55.2（2026-08-16）
 
 首个包含 **Go SDK 表面**的版本：module 在容器化网关之外，可被干净地作为库 import，共用同一 tag。

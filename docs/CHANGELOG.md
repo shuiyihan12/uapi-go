@@ -11,6 +11,21 @@
 
 ---
 
+## v0.55.7 (2026-12-22)
+
+### Added
+
+- Optional remote MCP endpoint `/mcp` (Streamable HTTP) with 16 reference-data, System, hotel and Universal Record tools.
+- Multi-key Bearer authentication with deployment-level Travelport credentials and region, reusing generated request/response types and business facades.
+- MCP startup and tool-call logging, with masked key prefixes, caller digest identifiers and trace IDs.
+- `skills/travelport-mcp/` with agent setup, business workflows, parameter guidance and sanitized response examples.
+
+### Changed
+
+- `make test` covers all Go packages including MCP regression tests; release archives include the Skill and bilingual documentation.
+
+---
+
 ## v0.55.2 (2026-08-16)
 
 First release with the **Go SDK surface**: the module is now cleanly importable as a library alongside the containerized gateway, under the same tag.

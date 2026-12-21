@@ -1,0 +1,1915 @@
+{
+  "response": {
+    "traceId": "TRACE_EXAMPLE",
+    "transactionId": "TRANSACTION_EXAMPLE",
+    "responseTime": 978,
+    "requestedHotelDetails": {
+      "hotelProperty": {
+        "hotelChain": "XX",
+        "hotelCode": "HOTEL_EXAMPLE",
+        "hotelLocation": "EXAMPLE",
+        "name": "EXAMPLE",
+        "participationLevel": "EXAMPLE",
+        "propertyAddress": {
+          "address": [
+            "EXAMPLE",
+            "EXAMPLE"
+          ]
+        },
+        "phoneNumber": [
+          {
+            "type": "REDACTED",
+            "number": "REDACTED"
+          },
+          {
+            "type": "REDACTED",
+            "number": "REDACTED"
+          }
+        ],
+        "distance": {
+          "units": "EXAMPLE",
+          "value": 25,
+          "direction": "EXAMPLE"
+        },
+        "hotelRating": [
+          {
+            "ratingProvider": "EXAMPLE",
+            "rating": [
+              3
+            ]
+          }
+        ],
+        "marketingMessage": {
+          "text": [
+            "EXAMPLE"
+          ]
+        }
+      },
+      "hotelDetailItem": [
+        {
+          "name": "EXAMPLE",
+          "text": [
+            "EXAMPLE"
+          ]
+        },
+        {
+          "name": "EXAMPLE",
+          "text": [
+            "EXAMPLE"
+          ]
+        }
+      ],
+      "hotelRateDetail": [
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "corporateDiscountID": [
+            {
+              "value": "EXAMPLE",
+              "negotiatedRateCode": true
+            },
+            {
+              "value": "EXAMPLE"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "corporateDiscountID": [
+            {
+              "value": "EXAMPLE",
+              "negotiatedRateCode": true
+            },
+            {
+              "value": "EXAMPLE"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "corporateDiscountID": [
+            {
+              "value": "EXAMPLE",
+              "negotiatedRateCode": true
+            },
+            {
+              "value": "EXAMPLE"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "corporateDiscountID": [
+            {
+              "value": "EXAMPLE",
+              "negotiatedRateCode": true
+            },
+            {
+              "value": "EXAMPLE"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "corporateDiscountID": [
+            {
+              "value": "EXAMPLE",
+              "negotiatedRateCode": true
+            },
+            {
+              "value": "EXAMPLE"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "corporateDiscountID": [
+            {
+              "value": "EXAMPLE",
+              "negotiatedRateCode": true
+            },
+            {
+              "value": "EXAMPLE"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "corporateDiscountID": [
+            {
+              "value": "EXAMPLE",
+              "negotiatedRateCode": true
+            },
+            {
+              "value": "EXAMPLE"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 113,
+                "quantity": 2
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "corporateDiscountID": [
+            {
+              "value": "EXAMPLE",
+              "negotiatedRateCode": true
+            },
+            {
+              "value": "EXAMPLE"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "corporateDiscountID": [
+            {
+              "value": "EXAMPLE",
+              "negotiatedRateCode": true
+            },
+            {
+              "value": "EXAMPLE"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "corporateDiscountID": [
+            {
+              "value": "EXAMPLE",
+              "negotiatedRateCode": true
+            },
+            {
+              "value": "EXAMPLE"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 113,
+                "quantity": 2
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "corporateDiscountID": [
+            {
+              "value": "EXAMPLE",
+              "negotiatedRateCode": true
+            },
+            {
+              "value": "EXAMPLE"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "corporateDiscountID": [
+            {
+              "value": "EXAMPLE",
+              "negotiatedRateCode": true
+            },
+            {
+              "value": "EXAMPLE"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "corporateDiscountID": [
+            {
+              "value": "EXAMPLE",
+              "negotiatedRateCode": true
+            },
+            {
+              "value": "EXAMPLE"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 113,
+                "quantity": 2
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateCategory": 13,
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateCategory": 13,
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateCategory": 13,
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateCategory": 13,
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateCategory": 13,
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateCategory": 13,
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateCategory": 13,
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 113,
+                "quantity": 2
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateCategory": 13,
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateCategory": 13,
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateCategory": 13,
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 113,
+                "quantity": 2
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateCategory": 13,
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateCategory": 13,
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 58,
+                "quantity": 1
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        },
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateCategory": 13,
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "roomRateDescription": [
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            },
+            {
+              "name": "EXAMPLE",
+              "text": [
+                "EXAMPLE"
+              ]
+            }
+          ],
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "commission": {
+            "indicator": "EXAMPLE",
+            "percent": "EXAMPLE"
+          },
+          "rateMatchIndicator": [
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE"
+            },
+            {
+              "type": "EXAMPLE",
+              "status": "EXAMPLE",
+              "value": "EXAMPLE"
+            }
+          ],
+          "cancelInfo": {
+            "nonRefundableStayIndicator": "EXAMPLE"
+          },
+          "guaranteeInfo": {
+            "credentialsRequired": false,
+            "guaranteeType": "EXAMPLE"
+          },
+          "inclusions": {
+            "smokingRoomIndicator": "EXAMPLE",
+            "bedTypes": [
+              {
+                "code": 113,
+                "quantity": 2
+              }
+            ],
+            "mealPlans": {
+              "breakfast": "EXAMPLE",
+              "lunch": "EXAMPLE",
+              "dinner": "EXAMPLE"
+            }
+          }
+        }
+      ],
+      "hotelType": {
+        "sourceLink": true
+      }
+    }
+  }
+}

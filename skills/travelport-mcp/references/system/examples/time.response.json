@@ -1,0 +1,6 @@
+{
+  "traceId": "TRACE_EXAMPLE",
+  "transactionId": "TRANSACTION_EXAMPLE",
+  "responseTime": 13,
+  "systemTime": "EXAMPLE"
+}

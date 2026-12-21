@@ -4,8 +4,8 @@
 
 [English](./README.md) | **简体中文**
 
-> 把 **Travelport Universal API（UAPI）** 的 SOAP/XML 接口，封装成易用的 **Go REST/JSON 网关**。
-> 覆盖机票、酒店、火车、租车、统一记录、客户档案、GDS 队列、终端、工具等 13 个域，**181 个 HTTP 接口**。
+> 面向 **Travelport Universal API（UAPI）** SOAP/XML 接口的 Go SDK、REST/JSON 网关及可选 MCP 服务。
+> 覆盖机票、酒店、火车、租车、统一记录、客户档案、GDS 队列、终端、工具等 13 个域，**181 个 REST 接口**。
 
 ---
 
@@ -13,7 +13,7 @@
 
 [Travelport UAPI](https://developer.travelport.com/) 是 Travelport 提供的 GDS 聚合接口（机票 Air、酒店 Hotel、火车 Rail、租车 Vehicle、统一记录 Universal Record、客户档案 UProfile 等），原生是 **SOAP/XML**，按产品拆成多个 Service，每个 Service 下又有几十个 PortType 操作。
 
-本项目把这些 SOAP 操作封装成一个 Go 编写的 REST/JSON 网关：
+本项目通过 Go SDK、REST/JSON 网关和可选的 MCP 服务提供 Travelport UAPI 能力。
 
 - **对外**：稳定、好调用的 HTTP 接口（`POST /api/<domain>/<op>`），请求体 JSON，响应是上游 SOAP 响应的强类型结构体。
 - **对内**：保留 SOAP 的类型安全与报文可追溯性（原始 XML 按 `trace_id` 留痕）。
@@ -25,12 +25,12 @@
 
 ---
 
-## 2. 已接入能力（13 域 / 181 接口）
+## 2. 已接入能力（13 域 / 181 REST 接口）
 
 | 域 | 路由前缀 | 接口数 | 主要能力 |
 |---|---|---|---|
 | 机票 Air | `/api/air` | 29 | 检索 / 计价 / 出票 / 退改 / EMD / 座位图 / 辅营 |
-| 酒店 Hotel | `/api/hotel` | 10（含 2 自定义 DTO） | 搜索 / 详情 / 房价规则 / 媒体 / 预订·取消（别名） |
+| 酒店 Hotel | `/api/hotel` | 10 | 搜索 / 详情 / 房价规则 / 媒体 / 预订·取消（别名） |
 | 火车 Rail | `/api/rail` | 7 | 余票 / 座位图 / 退改 / 创建预订（别名） |
 | 租车 Vehicle | `/api/vehicle` | 10 | 搜索 / 门店 / 规则 / 预订·取消（别名） |
 | 统一记录 Universal | `/api/universal` | 23 | 跨产品创建/取消/修改、保存行程、被动段、供应商预订 |
@@ -44,15 +44,19 @@
 | 工具 Util | `/api/util` | 24 | 税费 / 币种 / MCO / MCT / 参考数 / 品牌运价 |
 
 > 完整路由 ↔ SOAP 操作 ↔ 上游服务对照见 [`docs/routing.md`](./docs/routing.zh-CN.md)。
-> **别名路由**：机票/酒店/火车/租车的"创建预订 / 取消"在产品 URL 下暴露（如 `/api/air/book`），但底层代理到 `UniversalRecordService`（因为 Travelport 把这些操作放在统一记录里，详见 [`docs/architecture.md` §4](./docs/architecture.zh-CN.md)）。
+> **别名路由**：机票/酒店/火车/租车的"创建预订 / 取消"在产品 URL 下暴露（如 `/api/air/book`），由 `UniversalFacade` 处理，并按照 WSDL 端口绑定选择实际 SOAP 服务（详见 [`docs/architecture.md` §4](./docs/architecture.zh-CN.md)）。
 
 ---
+
+MCP 提供 16 个工具，覆盖参考数据、System、酒店和 Universal Record。详见 [MCP 接入与使用](#mcp-接入与使用)。
 
 ## 3. 架构一览
 
 ```mermaid
 flowchart TD
     caller["调用方 REST/JSON"] --> api["pkg/api<br/>HTTP 接口层"]
+    agent["Agent + Travelport Skill"] --> mcp["internal/mcpgateway<br/>MCP / Streamable HTTP"]
+    mcp --> usecase
     api --> usecase["pkg/usecase<br/>业务用例层 (Facade)"]
     usecase --> manager["pkg/manager<br/>服务管理层"]
     manager --> services["pkg/services/*<br/>SOAP 适配层"]
@@ -142,9 +146,9 @@ make dev
 ```
 
 启动规则：
-- **鉴权与区域是请求级配置**：调用方在**每个 HTTP 请求头**携带 `Authorization`（如 `Basic xxx` / `Bearer xxx`）与 `X-UAPI-Region`（`americas` / `apac / emea`），网关原样透传给 UAPI，无需在启动配置里设置。
+- **REST 鉴权与区域是请求级配置**：调用方在每个 REST 请求头携带 `Authorization`（如 `Basic xxx` / `Bearer xxx`）与 `X-UAPI-Region`（`americas` / `apac / emea`），网关原样透传给 UAPI，无需在启动配置里设置。
 - `UAPI_ENDPOINT` 用 Java SDK 同款基础端点前缀（如 `https://apac.universal-api.travelport.com/B2BGateway/connect/uAPI`），仅在请求未携带 `X-UAPI-Region` 时作为默认端点；服务层自动拼接 `AirService`、`UniversalRecordService` 等。
-- `TargetBranch`、`ProviderCode`、`OriginApplication`、`CIDBNumber` 等**请求级业务参数由调用方在每个请求体里显式提供**，启动配置不再注入。
+- `TargetBranch`、`ProviderCode`、`OriginApplication`、`CIDBNumber` 等业务参数由 REST 调用方在请求体中按接口要求提供。MCP 的公共参数规则见下文。
 - 可选参数：`-env`（默认 `test`）、`-port`（`8080`，环境变量 `PORT`）。
 
 可选 UAPI 参数及默认值：
@@ -158,11 +162,11 @@ make dev
 | `UAPI_MAX_IDLE_CONNS` | 否 | `100` | 全部上游主机合计保温的空闲 keep-alive 连接上限 |
 | `UAPI_MAX_IDLE_CONNS_PER_HOST` | 否 | `100` | 单主机保温的空闲 keep-alive 连接上限（受 `UAPI_MAX_IDLE_CONNS` 封顶） |
 | `UAPI_SKIP_TLS_VERIFY` | 否 | 未设置（校验证书） | 仅私有环境（自签名证书）设为 `1`；生产务必保持未设置 |
-| `UAPI_USER_AGENT` | 否 | 未设置（不发送该头） | 出站 SOAP 的 `User-Agent`，原样透传。`.env.example` 中给出 `YourBrand-GDS-Engine/2.1.0`（格式：`<公司标识>-<服务名称>/<版本号>`），代码里无默认值 |
+| `UAPI_USER_AGENT` | 否 | 未设置（由 HTTP Transport 决定） | 出站 SOAP 的 `User-Agent`，原样透传。`.env.example` 中给出 `YourBrand-GDS-Engine/2.1.0`（格式：`<公司标识>-<服务名称>/<版本号>`），代码里无默认值 |
 
-> `Authorization` 与 `X-UAPI-Region` 不在环境变量里配置，而是由调用方在每个请求头携带，见下方「请求头」。
+> 以下请求头约定适用于 REST。MCP 使用独立的 API Key，并从部署环境读取 Travelport 凭据和区域。
 
-请求头（每个业务请求都必须 / 建议携带）：
+REST 请求头
 
 | 请求头 | 必填 | 说明 |
 |---|---|---|
@@ -170,7 +174,7 @@ make dev
 | `X-UAPI-Region` | 否 | 区域：`americas` / `apac` / `emea`（仅 Production，大小写不敏感）；不填则用 `UAPI_ENDPOINT` 默认端点，非法值将被忽略并记录告警日志 |
 | `X-Trace-Id` | 否 | 调用方指定的本次请求全局追踪 ID（trace_id）；不填则由网关自动生成（UUID v4）。网关按 context 贯穿日志、出站 HTTP 头、（仅当请求体 `TraceId` 为空时）兜底注入请求体 `TraceId` 属性，并在响应头回写本次实际使用的 trace_id |
 
-出站 SOAP 请求头（由 `pkg/client` 每次调用统一设置）：`Content-Type: text/xml;charset=UTF-8`、`SOAPAction: ""`（必须有、且为空字符串，B2BGateway 要求）、`Cache-Control: no-cache`、`Pragma: no-cache`、`Connection: keep-alive`，另加调用方的 `Authorization` 与 `X-Trace-Id`。`User-Agent` 由配置决定：设置了 `UAPI_USER_AGENT` 才发送，未设置则完全不带该头。
+出站 SOAP 请求头（由 `pkg/client` 每次调用统一设置）：`Content-Type: text/xml;charset=UTF-8`、`SOAPAction: ""`（必须有、且为空字符串，B2BGateway 要求）、`Cache-Control: no-cache`、`Pragma: no-cache`、`Connection: keep-alive`，另加调用方的 `Authorization` 与 `X-Trace-Id`。`UAPI_USER_AGENT` 用于配置自定义出站 User-Agent，未配置时使用 HTTP Transport 的默认行为。
 
 每次 SOAP 调用都会输出 `SOAP operation completed successfully`（失败时为对应错误日志），携带 `trace_id`、`service`、`operation` 与 `duration`，统计 `CallWithObservability` 从请求开始到响应解析完成的完整耗时。
 
@@ -187,7 +191,7 @@ curl -X POST http://localhost:8080/api/air/low-fare-search \
 > 本项目**不启用重试**：任何单次 SOAP 调用失败（网络 / 系统 / 超时 / 业务错误）都直接返回，由调用方处理。
 
 鉴权与可观测性：
-- **鉴权**：调用方在请求头携带 `Authorization`，由 `pkg/client` 经 context 原样透传给 UAPI（不再使用启动期环境变量）。
+- **REST 鉴权**：调用方在请求头携带 `Authorization`，由 `pkg/client` 经 context 原样透传给 UAPI。
 - **全局追踪 ID**：trace_id 优先来自调用方的 `X-Trace-Id` 请求头，未传时由网关生成（UUID v4），经 context 贯穿日志 `trace_id` 字段、出站 HTTP 头 `X-Trace-Id`、（仅当请求体 `TraceId` 为空时）兜底注入请求体 `TraceId` 属性。网关在响应头 `X-Trace-Id` 回写本次实际使用的 trace_id。该传播遵循 W3C Trace Context / OpenTelemetry 边界透传原则：trace 走 HTTP 头而非依请求体承载；网关不覆盖调用方在请求体里显式填写的 `TraceId` 业务值。
 - **XML 日志**：GDS 的 SOAP 请求 / 响应原始 XML 以 `trace_id` 标记打印到日志（不格式化），便于核对报文。
 
@@ -197,6 +201,79 @@ curl -X POST http://localhost:8080/api/air/low-fare-search \
 - 上游 TLS 证书校验默认开启；仅经 `UAPI_SKIP_TLS_VERIFY=1` 显式跳过（私有环境自签名证书场景）。
 业务接口统一挂在 `/api` 前缀下（无版本号）。
 
+### MCP 接入与使用
+
+Agent 通过 MCP 调用现有 SDK/Facade，结合 [Travelport MCP Skill](skills/travelport-mcp/SKILL.md) 理解参数、响应和业务流程。服务端在 daemon 的同一个端口提供 `/mcp`（Streamable HTTP）。
+
+**1. 部署服务**
+
+在 `.env` 中配置以下参数，并运行 `make dev` 或 `make run`。
+
+```dotenv
+UAPI_MCP_API_KEYS='["replace-with-agent-one-key","replace-with-agent-two-key"]'
+TRAVELPORT_AUTHORIZATION="Basic replace-with-GDS-credentials"
+# TRAVELPORT_REGION=apac
+# UAPI_ORIGIN_APPLICATION=UAPI
+```
+
+| 环境变量 | 要求 | 说明 |
+|---|---|---|
+| `UAPI_MCP_API_KEYS` | 启用 MCP 时必填 | JSON 字符串数组，每个 Agent 可分配独立 Key。未配置或空数组时关闭 `/mcp`。 |
+| `TRAVELPORT_AUTHORIZATION` | 启用 MCP 时必填 | 出站 SOAP 使用的完整 Travelport Authorization 值。 |
+| `TRAVELPORT_REGION` | 可选 | `apac`、`emea` 或 `americas`，对应生产区域。未配置时使用 `UAPI_ENDPOINT`，测试环境应使用测试 Endpoint。 |
+| `UAPI_ORIGIN_APPLICATION` | 可选 | 请求未提供 `billingPointOfSaleInfo.originApplication` 时的兜底值，默认 `UAPI`。 |
+
+出站 SOAP 继续使用 `UAPI_USER_AGENT` 和现有传输配置。API Key 及 Travelport 凭据由服务部署者管理，更改配置后重启 daemon 生效。所有有效 Key 均可访问当前 16 个工具，并共享部署配置中的 Travelport 账户。
+
+启动日志会打印 MCP 启用状态、访问地址、Key 数量、区域、OriginApplication 和工具数量。
+
+**2. 配置 Agent 客户端**
+
+选择 Streamable HTTP，访问 `http://localhost:8080/mcp`（远程部署使用 HTTPS 地址）。在 HTTP 请求头中发送 `Authorization: Bearer <API Key>`。客户端只需其中一个 MCP API Key。
+
+支持 `headers` JSON 配置的客户端示例
+
+```json
+{
+  "mcpServers": {
+    "travelport": {
+      "url": "http://localhost:8080/mcp",
+      "headers": {"Authorization": "Bearer <API Key>"}
+    }
+  }
+}
+```
+
+支持 Bearer Token 输入框的客户端直接填写 API Key。Codex 也支持引用客户端环境变量，变量名可自行选择。
+
+```toml
+[mcp_servers.travelport]
+url = "http://localhost:8080/mcp"
+bearer_token_env_var = "MCP_API_TOKEN"
+```
+
+在客户端环境中将 `MCP_API_TOKEN` 设置为分配的 Key，Codex 自动构造 Authorization 请求头。当前服务采用静态 API Key 鉴权。
+
+**3. 使用 Skill 与工具**
+
+将整个 [`skills/travelport-mcp/`](skills/travelport-mcp/) 文件夹交给 Agent，或复制到客户端支持的 Skill 目录。`SKILL.md` 包含业务索引，`references/` 提供请求、响应示例及注意事项。当前业务说明使用简体中文，工具名和 JSON 字段使用英文。
+
+连接后通过 `tools/list` 获取工具与入参 Schema。每个工具的 `arguments` 直接使用对应的 SDK JSON 请求对象。例如，让 Agent 查询中国的国家代码时，可调用 `reference_data_search`，参数如下。
+
+```json
+{
+  "referenceDataSearchItem": [{"name": "China", "type": "Country"}]
+}
+```
+
+工具使用现有 WSDL 生成请求类型和 Facade 校验。`targetBranch` 按具体接口要求放在请求体中，参考数据接口可按业务条件省略。服务端返回完整 SDK 响应 JSON，Agent 根据 Skill 和实际返回结果继续查询或分析。
+
+工具清单和 REST 对照见 [接口合同](skills/travelport-mcp/references/contracts.md)。错误响应包含 `message` 和 `trace_id`，MCP 标记 `isError`；无效 Key 返回 HTTP 401。
+
+**4. 日志与排查**
+
+每次工具调用输出 `MCP request` 和 `MCP response`，包含 `api_key_prefix`、`key_id`、工具名、区域、`trace_id`、请求响应 JSON、耗时和状态。JSON 日志中的已知敏感字段会被掩码，完整响应仍返回给 Agent。现有 SOAP 原始 XML 日志及上游错误文本也可通过 `trace_id` 关联，可能包含真实业务数据，部署时应按业务数据管理日志访问权限。
+
 ### 6.1 容器化部署
 
 项目自带生产级容器设施：多阶段构建的 [`Dockerfile`](./Dockerfile)（构建期依赖缓存 + 静态编译 + **distroless 非根运行时镜像**，无 shell、攻击面最小）、[`docker-compose.yml`](./docker-compose.yml) 与 [`deploy/k8s/`](./deploy/k8s/) 部署清单。
@@ -205,7 +282,7 @@ curl -X POST http://localhost:8080/api/air/low-fare-search \
 # 构建（VERSION 会注入二进制，启动日志可见；支持 buildx 多架构；版本规范见 docs/CHANGELOG.md）
 docker build -t shuiyihan/uapi-go:v0.55.1 --build-arg VERSION=v0.55.1 .
 
-# 运行（配置经 UAPI_* 环境变量传入；凭据仍由业务请求头逐个透传，不入容器）
+# 运行（配置由环境变量注入；可选 MCP 配置也可以通过 --env-file 传入）
 docker run -d --name uapi-go -p 8080:8080 \
   -e UAPI_ENV=production shuiyihan/uapi-go:v0.55.1
 
@@ -239,7 +316,7 @@ kubectl apply -f deploy/k8s/
 
 当前服务是完整的 Go HTTP 进程，不能直接作为普通 JavaScript Worker 运行。如果你的 Cloudflare 账号提供 **Workers with Containers**，可以通过 Cloudflare 的容器流程部署现有 Docker 镜像。镜像启动 `/uapi-daemon` 并监听 `8080`，本仓库不依赖 Node.js 工具链。
 
-本仓库有意不内置 Wrangler 或 Worker 适配层；具体构建和部署命令取决于账号启用的 Cloudflare 容器流程。如果控制台只提供普通 Worker，应先把 Go 容器部署到容器平台，再让 Cloudflare 负责 DNS、代理和 TLS。生产环境的 `UAPI_*` 参数配置在容器环境中，`Authorization` 和 `X-UAPI-Region` 仍由调用方按请求头传入。
+本仓库有意不内置 Wrangler 或 Worker 适配层；具体构建和部署命令取决于账号启用的 Cloudflare 容器流程。如果控制台只提供普通 Worker，应先把 Go 容器部署到容器平台，再让 Cloudflare 负责 DNS、代理和 TLS。生产环境的 UAPI 和可选 MCP 参数均配置在容器环境中。REST 调用方按请求头传入 `Authorization` 和 `X-UAPI-Region`。
 
 ### 6.3 容量规划
 
@@ -267,13 +344,13 @@ kubectl apply -f deploy/k8s/
 
 ---
 
-## 7. 请求 / 响应约定
+## 7. REST 请求 / 响应约定
 
 - 所有业务接口均为 `POST`，请求体 JSON。
 - 请求体 JSON 解码**拒绝未知字段**，防止拼错字段名静默失效。
 - **`X-Trace-Id` 响应头**：成功 / 错误响应统一回写本次实际使用的 trace_id，调用方凭此与日志、GDS 报文关联。
 - **`TransactionId` 不由网关处理**：它是 Travelport 上游自动生成、唯一标识单次请求-响应对的标识符，仅出现在响应 `<...Rsp>` 根属性与 SOAPFault 回显里，直接透出到响应 JSON 的 `transactionId` / `transaction_id` 字段，调用方从响应体读取即可，网关不注入也不透传。
-- 成功响应即上游 SOAP 响应的强类型结构体（snake_case JSON），可直接消费；原始 XML 报文保留在日志中（按 `trace_id` 关联），便于排障。
+- 成功响应即上游 SOAP 响应的强类型结构体（camelCase JSON），可直接消费；原始 XML 报文保留在日志中（按 `trace_id` 关联），便于排障。
 - GDS 业务错误（运价失效、座位售罄等）以 SOAP Fault 形式透出。
 
 ---
@@ -282,7 +359,7 @@ kubectl apply -f deploy/k8s/
 
 ```text
 uapi-go/
-  cmd/daemon/        进程入口（业务 API + 运维端点，单端口）
+  cmd/daemon/        进程入口（REST、MCP、运维端点，单端口）
   cmd/healthcheck/   容器探活辅助程序（Docker HEALTHCHECK / k8s exec 探针）
   pkg/api/           HTTP 接口层与路由注册
   pkg/usecase/       业务用例层（每个域一个 Facade）
@@ -291,7 +368,9 @@ uapi-go/
   pkg/client/        SOAP 传输层（Envelope / 鉴权 / 日志 / 错误）
   pkg/generated/ 生成的 Go 结构体（禁止手工改）
   pkg/trace/         全局 trace_id
-  internal/          日志、指标等内部基础设施
+  internal/mcpgateway/ MCP 鉴权、工具注册、Schema、调用日志
+  internal/metrics/  Prometheus 指标
+  skills/travelport-mcp/ Agent 业务 Skill 与请求响应示例
   wsdl/              上游 WSDL/XSD 契约（按服务 / 版本归档；版权归 Travelport，见 LICENSE 说明）
   tools/airxsdgen/   代码生成器
   Makefile           构建 / 测试 / lint / 启动的统一入口
@@ -306,7 +385,7 @@ uapi-go/
 开发约束：
 - `pkg/generated/` 是自动生成资产，不手工修改；上游升级走构建期重新生成。
 - 业务变更集中在 `pkg/api`、`pkg/usecase`、`pkg/services/<domain>`、`cmd/daemon`。
-- 字段接入优先走显式 DTO 映射，避免隐式 `map[string]interface{}` 透传。
+- REST 与 MCP 复用生成请求/响应类型；新增 MCP 工具同步维护对应 Skill。
 
 ---
 
@@ -318,6 +397,7 @@ uapi-go/
 | [`docs/development.md`](./docs/development.zh-CN.md) | 二次开发指南：暴露新接口 / 接入新域 / 契约升级 / 业务编排，分场景分步教程 |
 | [`docs/routing.md`](./docs/routing.zh-CN.md) | 路由 ↔ SOAP 操作 ↔ Go Facade ↔ 上游服务 ↔ 别名代理 完整对照表 |
 | [`docs/glossary.md`](./docs/glossary.zh-CN.md) | GDS / UAPI / Universal Record / PNR / EMD / MCO / Saved Trip 等术语中文解释 |
+| [Travelport MCP Skill](skills/travelport-mcp/SKILL.md) | Agent 接入、16 个工具、业务调用流程及参数示例 |
 | [Travelport 开发者文档](https://developer.travelport.com/) | 上游官方文档（各操作的权威参考） |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.zh-CN.md) | 贡献指南：环境、工作流、代码/测试规范、提交与 PR 约定 |
 

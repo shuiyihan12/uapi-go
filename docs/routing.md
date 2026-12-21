@@ -2,9 +2,11 @@
 
 **[English](./routing.md)** | [简体中文](./routing.zh-CN.md)
 
-> This table lists every HTTP endpoint the gateway exposes (**181** in total). All endpoints are `POST`, mounted under the `/api` prefix, with JSON request bodies; responses are strongly typed structs of the upstream SOAP responses (snake_case JSON).
+> This table lists every REST business endpoint the gateway exposes (**181** in total). All endpoints are `POST`, mounted under the `/api` prefix, with JSON request bodies; responses are strongly typed structs of the upstream SOAP responses (camelCase JSON).
 > Route naming rule: `POST /api/<domain>/<operation>`.
 > Routes marked **alias → UniversalRecord** are proxied by the product handler to `UniversalFacade` (see [`architecture.md` §4](./architecture.md)) and select the physical endpoint and SOAPAction from the operation’s WSDL port binding (hotel booking uses `HotelService`).
+
+MCP exposes 16 of these operations through `/mcp`. See the [MCP tool mapping](../skills/travelport-mcp/references/contracts.md) for tool names, REST paths and request/response types.
 
 Legend:
 - **Upstream service**: the Travelport SOAP service the operation ultimately calls (`AirService` / `HotelService` / `RailService` / `VehicleService` / `UniversalRecordService` / `UProfileService` / `SharedBookingService` / `GdsQueueService` / `UtilService` / `SystemService` / `TerminalService`).

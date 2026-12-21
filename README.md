@@ -4,8 +4,8 @@
 
 [![CI](https://github.com/shuiyihan12/uapi-go/actions/workflows/ci.yml/badge.svg)](https://github.com/shuiyihan12/uapi-go/actions/workflows/ci.yml)
 
-> A Go REST/JSON gateway wrapping the **SOAP/XML** interfaces of **Travelport Universal API (UAPI)**.
-> Covers 13 domains — air, hotel, rail, vehicle, universal record, profiles, GDS queues, terminal, utilities and more — with **181 HTTP endpoints**.
+> A Go SDK, REST/JSON gateway and optional MCP server for the **SOAP/XML** interfaces of **Travelport Universal API (UAPI)**.
+> Covers 13 domains — air, hotel, rail, vehicle, universal record, profiles, GDS queues, terminal, utilities and more — with **181 REST endpoints**.
 
 ---
 
@@ -13,7 +13,7 @@
 
 [Travelport UAPI](https://developer.travelport.com/) is Travelport's aggregated GDS interface (air, hotel, rail, vehicle, Universal Record, UProfile, ...). It is native **SOAP/XML**, split by product into multiple services, each with dozens of PortType operations.
 
-This project wraps those SOAP operations into a REST/JSON gateway written in Go:
+This project exposes those SOAP operations through a Go SDK, REST/JSON gateway and optional MCP server.
 
 - **Outward**: stable, easy-to-call HTTP endpoints (`POST /api/<domain>/<op>`), JSON request bodies, and responses that are strongly typed structs of the upstream SOAP responses.
 - **Inward**: keeps SOAP's type safety and payload traceability (raw XML is logged per `trace_id`).
@@ -25,12 +25,12 @@ Confused by GDS jargon? Start with [`docs/glossary.md`](./docs/glossary.md).
 
 ---
 
-## 2. Coverage (13 domains / 181 endpoints)
+## 2. Coverage (13 domains / 181 REST endpoints)
 
 | Domain | Route prefix | Endpoints | Highlights |
 |---|---|---|---|
 | Air | `/api/air` | 29 | search / pricing / ticketing / refunds & exchanges / EMD / seat maps / ancillaries |
-| Hotel | `/api/hotel` | 10 (incl. 2 custom DTOs) | search / details / rate rules / media / book & cancel (aliases) |
+| Hotel | `/api/hotel` | 10 | search / details / rate rules / media / book & cancel (aliases) |
 | Rail | `/api/rail` | 7 | availability / seat maps / exchange & refund / create booking (alias) |
 | Vehicle | `/api/vehicle` | 10 | search / locations / rules / book & cancel (aliases) |
 | Universal Record | `/api/universal` | 23 | cross-product create/cancel/modify, saved trips, passive segments, provider reservations |
@@ -44,15 +44,19 @@ Confused by GDS jargon? Start with [`docs/glossary.md`](./docs/glossary.md).
 | Util | `/api/util` | 24 | taxes / currency / MCO / MCT / reference data / branded fares |
 
 > Full route ↔ SOAP operation ↔ upstream service mapping: [`docs/routing.md`](./docs/routing.md).
-> **Alias routes**: air/hotel/rail/vehicle "create booking / cancel" are exposed under their product URLs (e.g. `/api/air/book`) but proxy to `UniversalRecordService` underneath (Travelport places these operations in the universal record; see [`docs/architecture.md` §4](./docs/architecture.md)).
+> **Alias routes**: air/hotel/rail/vehicle "create booking / cancel" are exposed under their product URLs (e.g. `/api/air/book`) but call `UniversalFacade` and select the upstream SOAP service from the WSDL binding (see [`docs/architecture.md` §4](./docs/architecture.md)).
 
 ---
+
+MCP exposes 16 tools for reference data, System, hotels and Universal Records. See [MCP setup and usage](#mcp-setup-and-usage).
 
 ## 3. Architecture at a glance
 
 ```mermaid
 flowchart TD
     caller["Caller REST/JSON"] --> api["pkg/api<br/>HTTP layer"]
+    agent["Agent + Travelport Skill"] --> mcp["internal/mcpgateway<br/>MCP / Streamable HTTP"]
+    mcp --> usecase
     api --> usecase["pkg/usecase<br/>business facades"]
     usecase --> manager["pkg/manager<br/>service manager"]
     manager --> services["pkg/services/*<br/>SOAP adapters"]
@@ -142,9 +146,9 @@ make dev
 ```
 
 Startup rules:
-- **Auth and region are request-level configuration**: callers send `Authorization` (e.g. `Basic xxx` / `Bearer xxx`) and `X-UAPI-Region` (`americas` / `apac` / `emea`) in **every HTTP request header**; the gateway forwards them verbatim to UAPI. Nothing needs to be configured at startup.
+- **REST auth and region are request-level configuration**: callers send `Authorization` (e.g. `Basic xxx` / `Bearer xxx`) and `X-UAPI-Region` (`americas` / `apac` / `emea`) in each REST request header; the gateway forwards them verbatim to UAPI. Nothing needs to be configured at startup.
 - `UAPI_ENDPOINT` is the Java-SDK-style base endpoint prefix (e.g. `https://apac.universal-api.travelport.com/B2BGateway/connect/uAPI`), used only when a request carries no `X-UAPI-Region`; the service layer appends `AirService`, `UniversalRecordService`, etc.
-- Request-level business parameters such as `TargetBranch`, `ProviderCode`, `OriginApplication` and `CIDBNumber` are **provided explicitly by the caller in each request body** — startup configuration no longer injects them.
+- Request-level business parameters such as `TargetBranch`, `ProviderCode`, `OriginApplication` and `CIDBNumber` are supplied in REST request bodies as required by the operation. See the MCP section for its origin-application fallback.
 - Optional flags: `-env` (default `test`), `-port` (`8080`, env var `PORT`).
 
 Optional UAPI parameters and defaults:
@@ -158,11 +162,11 @@ Optional UAPI parameters and defaults:
 | `UAPI_MAX_IDLE_CONNS` | no | `100` | max idle keep-alive connections kept warm across all upstream hosts |
 | `UAPI_MAX_IDLE_CONNS_PER_HOST` | no | `100` | max idle keep-alive connections per host (capped by `UAPI_MAX_IDLE_CONNS`) |
 | `UAPI_SKIP_TLS_VERIFY` | no | unset (verify certificates) | set to `1` only for private environments (self-signed certificates); keep unset in production |
-| `UAPI_USER_AGENT` | no | unset (header omitted) | outbound SOAP `User-Agent`, forwarded verbatim. `.env.example` ships `YourBrand-GDS-Engine/2.1.0` (format: `<company>-<service>/<version>`); no hardcoded default in code |
+| `UAPI_USER_AGENT` | no | unset (transport default) | outbound SOAP `User-Agent`, forwarded verbatim. `.env.example` ships `YourBrand-GDS-Engine/2.1.0` (format: `<company>-<service>/<version>`); no hardcoded default in code |
 
-> `Authorization` and `X-UAPI-Region` are not configured via environment variables; callers send them in every request header — see "Request headers" below.
+> The following header contract applies to REST. MCP authenticates with its own API keys and uses the deployment-level Travelport account and region.
 
-Request headers (every business request):
+REST request headers
 
 | Header | Required | Description |
 |---|---|---|
@@ -170,7 +174,7 @@ Request headers (every business request):
 | `X-UAPI-Region` | no | region: `americas` / `apac` / `emea` (Production only, case-insensitive); falls back to the `UAPI_ENDPOINT` default when absent — invalid values are ignored with a warning log |
 | `X-Trace-Id` | no | caller-supplied global trace ID for this request; auto-generated (UUID v4) when absent. Propagated through logs, outbound HTTP headers and (only when the body's `TraceId` is empty) as a fallback into the body's `TraceId` attribute; the actual trace_id used is echoed back in a response header |
 
-Outbound SOAP headers (set by `pkg/client` on every call): `Content-Type: text/xml;charset=UTF-8`, `SOAPAction: ""` (present but empty, required by B2BGateway), `Cache-Control: no-cache`, `Pragma: no-cache`, `Connection: keep-alive`, plus the caller's `Authorization` and `X-Trace-Id`. `User-Agent` is configuration-driven: sent only when `UAPI_USER_AGENT` is set, otherwise omitted entirely.
+Outbound SOAP headers (set by `pkg/client` on every call): `Content-Type: text/xml;charset=UTF-8`, `SOAPAction: ""` (present but empty, required by B2BGateway), `Cache-Control: no-cache`, `Pragma: no-cache`, `Connection: keep-alive`, plus the caller's `Authorization` and `X-Trace-Id`. `UAPI_USER_AGENT` sets a custom outbound User-Agent. When unset, the HTTP transport uses its default behavior.
 
 Each SOAP operation logs `SOAP operation completed successfully` (or a failure entry) with `trace_id`, `service`, `operation` and `duration` — the full `CallWithObservability` span from request start through response parsing.
 
@@ -187,7 +191,7 @@ curl -X POST http://localhost:8080/api/air/low-fare-search \
 > This project **does not retry**: any single failed SOAP call (network / system / timeout / business error) returns immediately and is handled by the caller.
 
 Auth and observability:
-- **Auth**: callers send `Authorization` in request headers; `pkg/client` forwards it verbatim to UAPI via context (no startup-time environment variable).
+- **REST auth**: callers send `Authorization` in request headers; `pkg/client` forwards it verbatim to UAPI via context.
 - **Global trace ID**: the trace_id prefers the caller's `X-Trace-Id` header, otherwise the gateway generates one (UUID v4). It flows through context into the log `trace_id` field, the outbound `X-Trace-Id` HTTP header, and (only when the body's `TraceId` is empty) a fallback injection into the body's `TraceId` attribute. The gateway echoes the actual trace_id in the `X-Trace-Id` response header. Propagation follows W3C Trace Context / OpenTelemetry boundary principles: tracing rides on HTTP headers rather than the request body; the gateway never overwrites a caller-supplied business `TraceId`.
 - **XML logging**: raw SOAP request/response XML is logged (unformatted) tagged with the `trace_id` for payload inspection.
 
@@ -196,6 +200,77 @@ Health and monitoring endpoints (sharing the API port, default `8080`): `/health
 - `/ready` is a process self-check; `/metrics` serves Prometheus metrics.
 - Upstream TLS certificate verification is on by default; skipped only via explicit `UAPI_SKIP_TLS_VERIFY=1` (private self-signed environments).
 Business endpoints live under the `/api` prefix (no version segment).
+
+### MCP setup and usage
+
+Agents can use the existing SDK facades through MCP and consult the [Travelport MCP Skill](skills/travelport-mcp/SKILL.md) for business workflows and request/response examples. The daemon exposes `/mcp` using Streamable HTTP on its existing port.
+
+**1. Start the server**
+
+Configure `.env`, then run `make dev` or `make run`.
+
+```dotenv
+UAPI_MCP_API_KEYS='["replace-with-agent-one-key","replace-with-agent-two-key"]'
+TRAVELPORT_AUTHORIZATION="Basic replace-with-GDS-credentials"
+# TRAVELPORT_REGION=apac
+# UAPI_ORIGIN_APPLICATION=UAPI
+```
+
+| Environment variable | Required | Description |
+|---|---|---|
+| `UAPI_MCP_API_KEYS` | When MCP is enabled | JSON array of strings. Assign an independent key to each agent. An empty or unset array disables `/mcp`. |
+| `TRAVELPORT_AUTHORIZATION` | When MCP is enabled | Complete Travelport Authorization value sent to SOAP services. |
+| `TRAVELPORT_REGION` | Optional | `apac`, `emea` or `americas` selects a production region. When unset, use `UAPI_ENDPOINT`; set the test endpoint for test deployments. |
+| `UAPI_ORIGIN_APPLICATION` | Optional | Fallback for an omitted `billingPointOfSaleInfo.originApplication`, defaulting to `UAPI`. |
+
+Outbound SOAP calls use `UAPI_USER_AGENT` and the existing transport settings. All valid MCP keys have access to the same 16 tools and share the configured Travelport account. Restart the daemon after changing its configuration. Startup logs show the MCP status, URL, key count, region, origin application and registered tool count.
+
+**2. Connect an MCP client**
+
+Select Streamable HTTP and use `http://localhost:8080/mcp` (an HTTPS URL for remote deployments). Send the HTTP header `Authorization: Bearer <API Key>` using one of the configured MCP keys.
+
+Example for clients with a JSON `headers` configuration
+
+```json
+{
+  "mcpServers": {
+    "travelport": {
+      "url": "http://localhost:8080/mcp",
+      "headers": {"Authorization": "Bearer <API Key>"}
+    }
+  }
+}
+```
+
+Clients with a dedicated Bearer Token field can enter the key directly. Codex can also read the key from a client-side environment variable of your choice.
+
+```toml
+[mcp_servers.travelport]
+url = "http://localhost:8080/mcp"
+bearer_token_env_var = "MCP_API_TOKEN"
+```
+
+Set `MCP_API_TOKEN` to the assigned key in the client's environment. Codex builds the Authorization header. The server uses static API key authentication.
+
+**3. Use the Skill and tools**
+
+Give your agent the whole [`skills/travelport-mcp/`](skills/travelport-mcp/) folder or copy it to the client's supported skill directory. `SKILL.md` indexes the business workflows, and `references/` contains examples and field guidance. The business documentation is currently in Simplified Chinese, with English tool names and JSON field names.
+
+After connecting, discover available tools and argument schemas through `tools/list`. Each tool takes the corresponding SDK JSON request object as its `arguments`. For example, to find China's country code, call `reference_data_search` with the following arguments.
+
+```json
+{
+  "referenceDataSearchItem": [{"name": "China", "type": "Country"}]
+}
+```
+
+Tools decode the original WSDL-generated request types and reuse facade validation. Supply `targetBranch` in the request body when required by the operation. The full SDK response JSON is returned to the agent for analysis and further calls.
+
+See the [tool-to-REST mapping](skills/travelport-mcp/references/contracts.md) for the full list. Tool errors contain `message` and `trace_id` with MCP `isError` set; invalid keys receive HTTP 401.
+
+**4. Logs and troubleshooting**
+
+Each tool call produces `MCP request` and `MCP response` entries with `api_key_prefix`, `key_id`, tool name, region, `trace_id`, request/response JSON, duration and status. Known sensitive fields are masked in MCP JSON logs. Agents receive the full response. Existing raw SOAP XML logs and upstream error texts can also be correlated by `trace_id` and may contain business data; manage log access accordingly.
 
 ### 6.1 Containerized deployment
 
@@ -206,8 +281,7 @@ The project ships production-grade container tooling: a multi-stage [`Dockerfile
 # versioning scheme in docs/CHANGELOG.md)
 docker build -t shuiyihan/uapi-go:v0.55.1 --build-arg VERSION=v0.55.1 .
 
-# Run (configuration via UAPI_* env vars; credentials still travel per business request header,
-# never baked into the container)
+# Run (runtime environment configuration, including optional MCP settings via --env-file)
 docker run -d --name uapi-go -p 8080:8080 \
   -e UAPI_ENV=production shuiyihan/uapi-go:v0.55.1
 
@@ -241,7 +315,7 @@ Security baseline: non-root user (uid 65532), read-only root filesystem, `allowP
 
 This service is a complete Go HTTP process and cannot run directly as a standard JavaScript Worker. If your Cloudflare account provides **Workers with Containers**, deploy the existing Docker image through Cloudflare's container workflow. The image starts `/uapi-daemon` and listens on port `8080`; this repository has no Node.js tooling dependency.
 
-This repository intentionally does not include a Wrangler or Worker adapter. The exact Cloudflare build and deployment command depends on the container workflow enabled for your account. If the dashboard only offers a standard Worker, deploy the Go container on a container platform and put Cloudflare in front of it as the DNS, proxy, and TLS layer. Configure production `UAPI_*` values in the container environment; `Authorization` and `X-UAPI-Region` remain request headers supplied by callers.
+This repository intentionally does not include a Wrangler or Worker adapter. The exact Cloudflare build and deployment command depends on the container workflow enabled for your account. If the dashboard only offers a standard Worker, deploy the Go container on a container platform and put Cloudflare in front of it as the DNS, proxy, and TLS layer. Configure UAPI and optional MCP settings in the container environment. REST callers supply `Authorization` and `X-UAPI-Region` in request headers.
 
 ### 6.3 Capacity planning
 
@@ -271,13 +345,13 @@ Watch `uapi_active_requests` on `/metrics` for live in-flight load; scaling out 
 
 ---
 
-## 7. Request / response conventions
+## 7. REST request / response conventions
 
 - All business endpoints are `POST` with JSON bodies.
 - JSON decoding **rejects unknown fields**, preventing silently misspelled field names.
 - **`X-Trace-Id` response header**: both success and error responses echo the actual trace_id used, letting callers correlate with logs and GDS payloads.
 - **`TransactionId` is not handled by the gateway**: it is generated automatically by Travelport upstream, uniquely identifies one request-response pair, appears only in the `<...Rsp>` root attributes and SOAPFault echoes, and is surfaced directly as the `transactionId` / `transaction_id` field of the response JSON — the gateway neither injects nor propagates it.
-- Successful responses are strongly typed structs of the upstream SOAP response (snake_case JSON), directly consumable; raw XML payloads are kept in logs (correlated by `trace_id`) for troubleshooting.
+- Successful responses are strongly typed structs of the upstream SOAP response (camelCase JSON), directly consumable; raw XML payloads are kept in logs (correlated by `trace_id`) for troubleshooting.
 - GDS business errors (expired fares, sold-out seats, ...) surface as SOAP faults.
 
 ---
@@ -286,7 +360,7 @@ Watch `uapi_active_requests` on `/metrics` for live in-flight load; scaling out 
 
 ```text
 uapi-go/
-  cmd/daemon/        process entry point (business API + ops endpoints, single port)
+  cmd/daemon/        process entry point (REST, MCP and ops endpoints, single port)
   cmd/healthcheck/   container probe helper (Docker HEALTHCHECK / k8s exec probe)
   pkg/api/           HTTP layer and route registration
   pkg/usecase/       business use-case layer (one facade per domain)
@@ -295,7 +369,9 @@ uapi-go/
   pkg/client/        SOAP transport (envelope / auth / logging / errors)
   pkg/generated/ generated Go structs (never hand-edit)
   pkg/trace/         global trace_id
-  internal/          internal infrastructure (logging, metrics)
+  internal/mcpgateway/ MCP authentication, tools, schemas and call logging
+  internal/metrics/  Prometheus metrics
+  skills/travelport-mcp/ Agent workflows and request/response examples
   wsdl/              upstream WSDL/XSD contracts (archived by service / version; copyright Travelport, see LICENSE notes)
   tools/airxsdgen/   code generator
   Makefile           canonical build / test / lint / startup entrypoints
@@ -310,7 +386,7 @@ uapi-go/
 Development constraints:
 - `pkg/generated/` is a generated asset, never hand-edited; upstream upgrades go through build-time regeneration.
 - Business changes concentrate in `pkg/api`, `pkg/usecase`, `pkg/services/<domain>` and `cmd/daemon`.
-- Field exposure prefers explicit DTO mapping over implicit `map[string]interface{}` pass-through.
+- REST and MCP reuse generated request/response types. Update the corresponding Skill when adding MCP tools.
 
 ---
 
@@ -324,6 +400,7 @@ Development constraints:
 | [`docs/glossary.md`](./docs/glossary.md) | plain-language explanations of GDS / UAPI / Universal Record / PNR / EMD / MCO / Saved Trip and more |
 | [`docs/CHANGELOG.md`](./docs/CHANGELOG.md) | version history and breaking-change migration notes |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | contribution guide: environment, workflow, code/test conventions, commit and PR rules |
+| [Travelport MCP Skill](skills/travelport-mcp/SKILL.md) | agent setup, 16 tools, workflows and parameter examples |
 | [Travelport developer docs](https://developer.travelport.com/) | official upstream documentation (the authoritative reference for every operation) |
 
 Chinese translations of this README and the docs above are provided as `*.zh-CN.md` counterparts (e.g. [`README.zh-CN.md`](./README.zh-CN.md)).

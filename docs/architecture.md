@@ -18,7 +18,7 @@ The interface is powerful, but integrating directly has three pain points:
 2. **Namespace and endpoint differ**: product booking types can live in the universal schema while their ports are hosted by product services. Route by the WSDL binding, not the generated package name (see §4).
 3. **Moving contract**: Travelport ships WSDL/XSD by version; fields and enums shift across versions.
 
-This project wraps those SOAP operations into a **REST / JSON gateway written in Go**:
+This project exposes those SOAP operations through a Go SDK, REST/JSON gateway and optional MCP server.
 
 - Outward: stable, easy-to-call HTTP endpoints (`POST /api/<domain>/<op>`).
 - Inward: SOAP's type safety and payload traceability preserved (raw XML logged per trace_id).
@@ -31,9 +31,11 @@ This project wraps those SOAP operations into a **REST / JSON gateway written in
 ```mermaid
 flowchart TD
     caller["Caller<br/>(REST / JSON)"]
+    agent["Agent + Travelport Skill"]
 
     subgraph runtime["Runtime chain"]
         api["pkg/api<br/>HTTP layer"]
+        mcp["internal/mcpgateway<br/>MCP / Streamable HTTP"]
         usecase["pkg/usecase<br/>business facades"]
         manager["pkg/manager<br/>service manager"]
         services["pkg/services/*<br/>SOAP operation adapters"]
@@ -47,6 +49,7 @@ flowchart TD
         tool["tools/airxsdgen<br/>code generator"]
     end
 
+    agent --> mcp --> usecase
     caller --> api --> usecase --> manager --> services --> client --> uapi
     wsdl --> tool --> gen -. "type & field reference" .-> services
 ```
@@ -56,8 +59,9 @@ flowchart TD
 | Layer | Directory | Owns | Does NOT own |
 |---|---|---|---|
 | Process entry | `cmd/daemon` | wires ops endpoints (`/health` etc.) and business routes on a single HTTP port (default `8080`); creates facades / handlers | any business or SOAP detail |
+| MCP layer | `internal/mcpgateway` | Bearer API key verification, tool registration, argument schemas, typed JSON decoding and tool-call logs | SOAP protocol and business orchestration |
 | HTTP layer | `pkg/api` | method validation (POST only), body size limits, JSON decoding (unknown fields rejected), timeouts, error → HTTP status mapping, route registration | SOAP field semantics, DTO mapping |
-| Business use-case layer | `pkg/usecase` | maps REST inputs to SOAP request structs; isolates the external REST contract from the upstream SOAP contract; fetches service instances via `ServiceManager`. **Pass-through facades are marked "collapsible"**: without business logic they stay thin wrappers, and grow validation / orchestration in place when needed — no cross-layer changes | building XML, HTTP transport |
+| Business use-case layer | `pkg/usecase` | reuses generated request/response types and performs validation and orchestration; fetches service instances via `ServiceManager`. **Pass-through facades are marked "collapsible"**: without business logic they stay thin wrappers, and grow validation / orchestration in place when needed — no cross-layer changes | building XML, HTTP transport |
 | Service manager | `pkg/manager` | creation, lazy loading and caching of upstream service instances; exposed via the type-safe generic `manager.Get[T](m, key)` plus the factory registry `buildServiceFactories` (adding a domain is one registration, no new getters — open/closed principle) | business logic |
 | SOAP adapters | `pkg/services/*` | define and assemble each PortType's SOAP request / response structs, fill in namespaces, call `pkg/client` | the REST protocol, auth-header pass-through |
 | SOAP transport | `pkg/client` | envelope assembly, `Authorization` injection, timeouts / TLS / connection pooling, XML logging, SOAP Fault parsing | business field semantics |
@@ -111,7 +115,7 @@ Go is statically compiled; this project **does not load or parse XSD at runtime*
 - **Exception: the `commonNN` family keeps its version** (`common32/33/37/55`…): legacy domains each pin their own common version; multiple versions genuinely coexist.
 - Domain types → their own package (e.g. `air`, `hotel`, `rail`, `vehicle`, `universal`, `uprofile`…).
 - Enums → an `enums` sub-package per domain package (e.g. `air/enums`).
-- `xs:sequence` order preserved; `xml` tags carry the full namespace URI; `json` tags are snake_case.
+- `xs:sequence` order preserved; `xml` tags carry the full namespace URI; `json` tags are camelCase.
 
 Go packages per WSDL/XSD family (excerpt; versions shift with upstream deliveries):
 
@@ -236,22 +240,22 @@ Full routing in [`routing.md`](./routing.md).
 
 ## 5. Request / response conventions
 
-### 5.1 Auth and region (request-level, not startup-level)
+### 5.1 REST and MCP authentication and region
 
-Auth and region are **request-level** configuration: callers send them in **every HTTP request header**; `pkg/requestctx` writes them into the context and they flow from `pkg/api` all the way to the SOAP call in `pkg/client`:
+REST auth and region are request-level configuration: callers send them in each HTTP request header; `pkg/requestctx` writes them into the context and they flow from `pkg/api` all the way to the SOAP call in `pkg/client`:
 
 - **`Authorization`**: the Travelport auth header (e.g. `Basic xxx` / `Bearer xxx`); `pkg/client` reads it from the context on every `Call` and forwards it verbatim to UAPI. **The startup-time `UAPI_AUTHORIZATION` environment variable is gone** — multiple accounts on one gateway are distinguished per request header.
 - **`X-UAPI-Region`**: region `americas` / `apac` / `emea` (Production only). `pkg/client` builds the endpoint `https://<region>.universal-api.travelport.com/B2BGateway/connect/uAPI/<Service>` dynamically; when absent it falls back to `UAPI_ENDPOINT` (default: the apac production environment).
 
-> This keeps the gateway stateless: auth and region travel with the **request**, not the **process**, so multiple accounts / regions coexist on one gateway without interference.
+MCP exposes `/mcp` on the same daemon. The official MCP Go SDK handles Streamable HTTP, verifying the `Authorization: Bearer <API Key>` header against `UAPI_MCP_API_KEYS`. After authentication, the gateway places the deployment's `TRAVELPORT_AUTHORIZATION` and `TRAVELPORT_REGION` into the request context and calls the same facades used by REST. MCP keys share this upstream account. Logs identify callers by a masked key prefix and digest identifier.
 
 ### 5.2 Request-level business parameters
 
-`TargetBranch`, `ProviderCode`, `OriginApplication`, `CIDBNumber` etc. are **provided explicitly by the caller in each request's JSON body**; startup configuration no longer injects them. One gateway can serve multiple branches / providers without interference.
+REST and MCP use JSON corresponding to the WSDL-generated request types. Supply `targetBranch`, `providerCode` and other fields as required by the operation. MCP fills an omitted `billingPointOfSaleInfo.originApplication` from `UAPI_ORIGIN_APPLICATION`, defaulting to `UAPI`. Tool schemas are derived from the generated types, with nested field guidance and examples in the [Travelport MCP Skill](../skills/travelport-mcp/SKILL.md).
 
 ### 5.3 Global trace ID (trace_id)
 
-The trace_id prefers the caller's `X-Trace-Id` request header; when absent the gateway generates one at entry (UUID v4). It flows through context into the log `trace_id` field, the outbound `X-Trace-Id` HTTP header, and (only as a back-fill when the body's `TraceId` is empty) the body's `TraceId` attribute — enabling end-to-end troubleshooting. The gateway echoes the actual trace_id in the `X-Trace-Id` response header.
+The trace_id prefers the caller's `X-Trace-Id` request header; when absent the gateway generates one at entry (UUID v4). It flows through context into the log `trace_id` field, the outbound `X-Trace-Id` HTTP header, and (only as a back-fill when the body's `TraceId` is empty) the body's `TraceId` attribute — enabling end-to-end troubleshooting. REST echoes the actual trace_id in the `X-Trace-Id` response header. MCP exposes it in the tool result `_meta.trace_id`.
 
 Propagation follows W3C Trace Context / OpenTelemetry boundary principles: tracing rides on HTTP headers rather than the request body; the gateway never overwrites a caller-supplied business `TraceId` in the body (back-fill semantics in `common55.BaseCoreReq.InjectInfrastructure`, generated uniformly by `tools/airxsdgen`).
 
@@ -264,17 +268,18 @@ Travelport's upstream `TransactionId` is generated upstream, uniquely identifies
 
 ### 5.5 Response shape
 
-- Generic endpoints (all routes registered via `registerPortHandler`) write the upstream SOAP response's **strongly typed struct** (`*XxxRsp`) directly on success — snake_case JSON, immediately consumable.
+- Generic endpoints (all routes registered via `registerPortHandler`) write the upstream SOAP response's **strongly typed struct** (`*XxxRsp`) directly on success — camelCase JSON, immediately consumable.
 - Request-body JSON decoding **rejects unknown fields** (`DisallowUnknownFields`), preventing silently misspelled field names.
-- The upstream **raw XML payloads are kept in logs** (correlated by `trace_id`) for Travelport payload inspection; business endpoints like hotel `search` / `details` additionally do explicit DTO mapping for friendlier fields.
+- The upstream **raw XML payloads are kept in logs** (correlated by `trace_id`) for Travelport payload inspection. Hotel `search` and `details` return facade results with a `response` wrapper.
 
 ### 5.6 Ports and endpoints
 
-Business endpoints and ops endpoints share a **single HTTP port** (default `8080`, changeable via `-port` / `PORT`):
+REST, MCP and ops endpoints share a **single HTTP port** (default `8080`, changeable via `-port` / `PORT`):
 
 | Path | Method | Purpose |
 |---|---|---|
-| `/api/<domain>/<op>` | POST | business endpoints (181) |
+| `/api/<domain>/<op>` | POST | REST business endpoints (181) |
+| `/mcp` | Streamable HTTP | optional MCP endpoint (16 tools), enabled by API key configuration |
 | `/health` | GET | real SystemPing against the upstream System service; auth forwarded from the prober's `Authorization` header; returns 503 on failure |
 | `/ready` | GET | process readiness self-check |
 | `/stats` | GET | created-service stats (JSON) |
@@ -286,7 +291,7 @@ Business endpoints and ops endpoints share a **single HTTP port** (default `8080
 
 ### 5.7 Operational readiness
 
-- **`/health` truthfully reflects upstream reachability**: `ServiceManager.HealthCheck` issues a real `SystemPing` to the System service and returns 200 only when the GDS side is reachable and answers successfully. Auth follows the "pass everything through" principle — this gateway holds no Travelport credentials; the prober sends `Authorization` in the request header (the same pass-through chain as business requests). Without credentials the upstream rejects, `/health` returns 503 — truthfully reflecting "currently unable to verify upstream reachability".
+- **`/health` truthfully reflects upstream reachability**: `ServiceManager.HealthCheck` issues a real `SystemPing` to the System service and returns 200 only when the GDS side is reachable and answers successfully. Health checks use their own request-scoped authentication; the prober sends `Authorization` in the request header (the same pass-through chain as business requests). Without credentials the upstream rejects, `/health` returns 503 — truthfully reflecting "currently unable to verify upstream reachability".
 - **Graceful shutdown**: `cmd/daemon` listens for `SIGINT` / `SIGTERM`; on signal it first calls `http.Server.Shutdown` to stop accepting new requests and drain in-flight ones (15s cap), then `ServiceManager.Close` releases service connections, then exits. In-flight requests are no longer lost on kill.
 - **Rate limiting / circuit breaking (to-do)**: the process currently does not bound concurrent GDS calls; GDS-side throttling could briefly saturate the connection pool. A concurrency semaphore (rate limiting) and consecutive-failure circuit breaker in `pkg/client` are future evolution items.
 
@@ -328,7 +333,9 @@ uapi-go/
   pkg/client/        SOAP transport (envelope / auth / logging / errors)
   pkg/generated/ generated Go structs (never hand-edit)
   pkg/trace/         global trace_id
-  internal/          internal infrastructure (logging, metrics)
+  internal/mcpgateway/ MCP layer
+  internal/metrics/  Prometheus metrics
+  skills/travelport-mcp/ Agent business Skill
   wsdl/              upstream WSDL/XSD contracts (archived by service / version)
   tools/airxsdgen/   code generator
   Makefile           canonical build / test / lint / startup entrypoints

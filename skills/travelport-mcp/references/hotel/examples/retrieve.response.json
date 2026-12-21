@@ -1,0 +1,110 @@
+{
+  "traceId": "TRACE_EXAMPLE",
+  "transactionId": "TRANSACTION_EXAMPLE",
+  "responseTime": 59,
+  "hotelReservation": [
+    {
+      "locatorCode": "LOCATOR_EXAMPLE",
+      "createDate": "2027-03-01T12:00:00Z",
+      "modifiedDate": "2027-03-01T12:00:00Z",
+      "status": "HK",
+      "bookingConfirmation": "EXAMPLE",
+      "providerReservationInfoRef": "EXAMPLE",
+      "providerSegmentOrder": 1,
+      "bookingTravelerRef": [
+        {
+          "key": "KEY_EXAMPLE"
+        }
+      ],
+      "reservationName": {
+        "bookingTravelerRef": {
+          "key": "KEY_EXAMPLE"
+        }
+      },
+      "hotelProperty": {
+        "hotelChain": "XX",
+        "hotelCode": "HOTEL_EXAMPLE",
+        "hotelLocation": "EXAMPLE",
+        "name": "EXAMPLE",
+        "propertyAddress": {
+          "address": [
+            "EXAMPLE",
+            "EXAMPLE"
+          ]
+        },
+        "phoneNumber": [
+          {
+            "type": "REDACTED",
+            "number": "REDACTED"
+          },
+          {
+            "type": "REDACTED",
+            "number": "REDACTED"
+          }
+        ]
+      },
+      "hotelRateDetail": [
+        {
+          "ratePlanType": "RATE_EXAMPLE",
+          "rateGuaranteed": true,
+          "rateChangeIndicator": "EXAMPLE",
+          "extraFeesIncluded": "EXAMPLE",
+          "base": "CNY100.00",
+          "tax": "CNY100.00",
+          "total": "CNY100.00",
+          "surcharge": "CNY100.00",
+          "hotelRateByDate": [
+            {
+              "effectiveDate": "2027-03-01",
+              "expireDate": "2027-03-01",
+              "base": "CNY100.00"
+            }
+          ],
+          "cancelInfo": {}
+        }
+      ],
+      "hotelStay": {
+        "checkinDate": "2027-03-01",
+        "checkoutDate": "2027-03-02"
+      },
+      "hotelSpecialRequest": "EXAMPLE",
+      "guarantee": {
+        "type": "EXAMPLE",
+        "key": "KEY_EXAMPLE",
+        "reusable": true,
+        "creditCard": {
+          "type": "REDACTED",
+          "number": "REDACTED",
+          "thirdPartyPayment": false,
+          "enett": false
+        }
+      },
+      "bookingSource": {
+        "code": "EXAMPLE",
+        "type": "EXAMPLE"
+      },
+      "hotelBedding": [
+        {
+          "type": "EXAMPLE",
+          "numberOfBeds": 1
+        }
+      ],
+      "guestInformation": {
+        "numberOfRooms": 1,
+        "numberOfAdults": {
+          "value": "EXAMPLE"
+        }
+      },
+      "sellMessage": [
+        "EXAMPLE",
+        "EXAMPLE",
+        "EXAMPLE",
+        "EXAMPLE",
+        "EXAMPLE",
+        "EXAMPLE",
+        "EXAMPLE"
+      ],
+      "hotelCommission": "EXAMPLE"
+    }
+  ]
+}

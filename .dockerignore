@@ -16,6 +16,9 @@ coverage.out
 # 源码树中与镜像构建无关的部分（镜像只编译 cmd/internal/pkg）
 wsdl
 docs
+skills
+/默认模块.openapi.json
+/apifox-*.apifox.json
 test
 tools
 scripts

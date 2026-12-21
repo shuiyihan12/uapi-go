@@ -30,6 +30,12 @@ Three "universal facilities" ship with the project — reuse them in new code in
 
 ---
 
+### Expose an existing facade as an MCP tool
+
+Register the existing typed facade in `internal/mcpgateway/server.go` using `registerTool`, for example `registerTool(g, "system_ping", "Check Travelport connectivity.", true, facades.System.Ping)`. The generic handler derives the top-level schema, decodes JSON strictly, injects the request context and logs calls with the key identifier. The `readOnly` argument describes whether the tool is read-only.
+
+Update the business index in `skills/travelport-mcp/SKILL.md`, the interface mapping in `references/contracts.md`, and the relevant business reference. Check the generated request types, facade validation and examples. Run `go test ./internal/mcpgateway` for MCP tests and `make test` for the full repository suite.
+
 ## 1. Scenario A: expose a PortType operation the upstream already provides (most common)
 
 Using the Air domain as the example — one operation touches four places from HTTP to SOAP. Reference implementation: `AirExchange` (`pkg/services/air/service.go`).
@@ -133,7 +139,7 @@ When pass-through is not enough (multi-step SOAP calls, input validation, friend
 
 | Convention | Notes |
 |---|---|
-| Auth passes through everything | the gateway holds no Travelport credentials; `Authorization` / `X-UAPI-Region` are carried per request by callers and flow from HTTP headers to SOAP calls via `pkg/requestctx`. Same for `/health` (the prober carries credentials) |
+| Auth passes through everything | REST uses request-scoped Travelport credentials; `Authorization` / `X-UAPI-Region` are carried per request by callers and flow from HTTP headers to SOAP calls via `pkg/requestctx`. Same for `/health` (the prober carries credentials) |
 | No retries | GDS write operations (ticketing/booking) are not idempotent; every failure surfaces directly and the caller decides compensation |
 | Error model | upstream business/system errors surface as `*client.SOAPFaultError`; `pkg/api.writeError` maps them uniformly to 400/422/502/504 by `ErrorInfo/Type`. Never swallow errors or stringify them in intermediate layers |
 | trace_id end-to-end | `trace.Ensure(ctx)` generates a UUID automatically and threads it through HTTP headers, logs and SOAP payloads; do not invent your own tracking IDs in new code |
@@ -175,4 +181,4 @@ curl -X POST http://localhost:8080/api/system/ping \
   -H "Content-Type: application/json" -d '{}'
 ```
 
-5. **Health-check troubleshooting**: `curl -H "Authorization: Basic xxxx" http://localhost:8080/health` — without credentials the upstream rejects and 503 is returned by design (the gateway itself holds no credentials to verify).
+5. **Health-check troubleshooting**: `curl -H "Authorization: Basic xxxx" http://localhost:8080/health` — without credentials the upstream rejects and 503 is returned by design (the health check uses the credentials in its request header).

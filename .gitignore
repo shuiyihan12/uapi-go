@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 
+# Local API documentation exports (may contain real request/response data)
+/默认模块.openapi.json
+/apifox-*.apifox.json
+
 # macOS
 .DS_Store
 

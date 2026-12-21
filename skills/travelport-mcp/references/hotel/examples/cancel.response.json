@@ -1,0 +1,107 @@
+{
+  "traceId": "TRACE_EXAMPLE",
+  "transactionId": "TRANSACTION_EXAMPLE",
+  "responseTime": 1084,
+  "universalRecord": {
+    "locatorCode": "LOCATOR_EXAMPLE",
+    "version": 1,
+    "status": "EXAMPLE",
+    "bookingTraveler": [
+      {
+        "key": "KEY_EXAMPLE",
+        "vIP": false,
+        "bookingTravelerName": {
+          "first": "REDACTED",
+          "last": "REDACTED"
+        },
+        "phoneNumber": [
+          {
+            "key": "REDACTED",
+            "type": "REDACTED",
+            "location": "REDACTED",
+            "countryCode": "REDACTED",
+            "number": "REDACTED",
+            "providerReservationInfoRef": [
+              {
+                "key": "REDACTED"
+              }
+            ]
+          }
+        ],
+        "email": [
+          {
+            "key": "KEY_EXAMPLE",
+            "emailID": "REDACTED",
+            "providerReservationInfoRef": [
+              {
+                "key": "KEY_EXAMPLE"
+              }
+            ]
+          }
+        ],
+        "address": [
+          {
+            "key": "KEY_EXAMPLE",
+            "addressName": "EXAMPLE",
+            "street": [
+              "EXAMPLE"
+            ],
+            "city": "EXAMPLE",
+            "postalCode": "EXAMPLE",
+            "country": "CN",
+            "providerReservationInfoRef": [
+              {
+                "key": "KEY_EXAMPLE"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "oSI": [
+      {
+        "key": "KEY_EXAMPLE",
+        "carrier": "EXAMPLE",
+        "text": "EXAMPLE",
+        "providerReservationInfoRef": "EXAMPLE"
+      }
+    ],
+    "providerReservationInfo": [
+      {
+        "key": "KEY_EXAMPLE",
+        "providerCode": "1G",
+        "locatorCode": "LOCATOR_EXAMPLE",
+        "createDate": "2027-03-01T12:00:00Z",
+        "modifiedDate": "2027-03-01T12:00:00Z",
+        "owningPCC": "EXAMPLE"
+      }
+    ],
+    "generalRemark": [
+      {
+        "supplierType": "EXAMPLE",
+        "providerReservationInfoRef": "EXAMPLE",
+        "useProviderNativeMode": false,
+        "providerCode": "1G",
+        "remarkData": "EXAMPLE"
+      }
+    ],
+    "agencyInfo": {
+      "agentAction": [
+        {
+          "actionType": "EXAMPLE",
+          "agentCode": "EXAMPLE",
+          "branchCode": "EXAMPLE",
+          "agencyCode": "EXAMPLE",
+          "eventTime": "2027-03-01T12:00:00Z"
+        },
+        {
+          "actionType": "EXAMPLE",
+          "agentCode": "EXAMPLE",
+          "branchCode": "EXAMPLE",
+          "agencyCode": "EXAMPLE",
+          "eventTime": "2027-03-01T12:00:00Z"
+        }
+      ]
+    }
+  }
+}

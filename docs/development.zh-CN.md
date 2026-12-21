@@ -30,6 +30,12 @@ HTTP 请求
 
 ---
 
+### 暴露现有 Facade 为 MCP 工具
+
+在 `internal/mcpgateway/server.go` 使用 `registerTool` 注册现有强类型 Facade 方法，例如 `registerTool(g, "system_ping", "Check Travelport connectivity.", true, facades.System.Ping)`。由通用处理器生成顶层 Schema，严格解码 JSON，注入请求上下文并输出带 Key 标识的日志。`readOnly` 参数描述操作是否只读。
+
+同步更新 `skills/travelport-mcp/SKILL.md` 的业务索引、`references/contracts.md` 的接口对照及对应业务文档。检查生成类型、真实业务校验和示例。使用 `go test ./internal/mcpgateway` 运行 MCP 测试，`make test` 运行全仓测试。
+
 ## 1. 场景 A：暴露一个上游已提供的 PortType 操作（最常见）
 
 以 Air 域为例，一个操作从 HTTP 到 SOAP 共四处改动。参考样板：`AirExchange`（`pkg/services/air/service.go`）。
@@ -133,7 +139,7 @@ git diff --stat pkg/generated/   # 人工审查生成代码 diff（字段增删�
 
 | 约定 | 说明 |
 |---|---|
-| 鉴权一切透传 | 网关不持有 Travelport 凭据；`Authorization` / `X-UAPI-Region` 由调用方逐请求携带，经 `pkg/requestctx` 从 HTTP 头透传到 SOAP 调用。`/health` 同理（探活方带凭据） |
+| 鉴权一切透传 | REST 使用请求级 Travelport 凭据；`Authorization` / `X-UAPI-Region` 由调用方逐请求携带，经 `pkg/requestctx` 从 HTTP 头透传到 SOAP 调用。`/health` 同理（探活方带凭据） |
 | 不做重试 | GDS 写操作（出票/预订）不幂等，任何失败直接透出，由调用方决定补偿 |
 | 错误模型 | 上游业务/系统错误经 `*client.SOAPFaultError` 透出；`pkg/api.writeError` 按 `ErrorInfo/Type` 统一映射 400/422/502/504。中间层不要吞错或转成字符串 |
 | trace_id 全链路 | `trace.Ensure(ctx)` 自动生成 UUID 并贯穿 HTTP 头、日志、SOAP 报文；新代码不要自造追踪 ID |
@@ -175,4 +181,4 @@ curl -X POST http://localhost:8080/api/system/ping \
   -H "Content-Type: application/json" -d '{}'
 ```
 
-5. **健康检查排障**：`curl -H "Authorization: Basic xxxx" http://localhost:8080/health`——不带凭据时上游拒绝、返回 503 属预期行为（网关本身无凭据可验证）
+5. **健康检查排障**：`curl -H "Authorization: Basic xxxx" http://localhost:8080/health`——不带凭据时上游拒绝、返回 503 属预期行为（探活接口使用请求头中的凭据）

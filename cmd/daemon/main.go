@@ -1,5 +1,5 @@
 // Package main is the UAPI service daemon: it serves the business API
-// (/api/<domain>/<op>) and the operations endpoints (/health, /ready,
+// (/api/<domain>/<op>), optional MCP endpoint (/mcp), and operations endpoints (/health, /ready,
 // /version, /stats, /metrics) on a single HTTP port, with graceful shutdown
 // on SIGINT/SIGTERM.
 package main
@@ -18,8 +18,10 @@ import (
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"github.com/shuiyihan12/uapi-go/internal/mcpgateway"
 	"github.com/shuiyihan12/uapi-go/internal/metrics"
 	"github.com/shuiyihan12/uapi-go/pkg/api"
+	"github.com/shuiyihan12/uapi-go/pkg/logging"
 	"github.com/shuiyihan12/uapi-go/pkg/manager"
 	"github.com/shuiyihan12/uapi-go/pkg/requestctx"
 	"github.com/shuiyihan12/uapi-go/pkg/usecase"
@@ -33,11 +35,8 @@ var version = "dev"
 // service manager, wires the operations endpoints and business routes on a
 // single port, and waits for SIGINT/SIGTERM for graceful shutdown.
 //
-// Startup configuration has only two knobs (both overridable via environment
-// variables): -env (test/production, affects logging shape) and -port
-// (default 8080). Operations endpoints such as health checks and metrics
-// share the same port as the business API, simplifying deployment (one port,
-// one TLS certificate, one load-balancer configuration).
+// The -env and -port flags select the runtime environment and shared port.
+// Environment variables configure SOAP transport and optional MCP access.
 func main() {
 	var (
 		environment = flag.String("env", envString("UAPI_ENV", "test"), "Environment (test/production)")
@@ -45,9 +44,8 @@ func main() {
 	)
 	flag.Parse()
 
-	// Authorization and Region are request-level configuration: the caller
-	// sends them in every HTTP request header and pkg/requestctx forwards
-	// them to pkg/client, so no UAPI_AUTHORIZATION is required at startup.
+	// REST obtains Travelport Authorization and Region from request headers.
+	// MCP supplies its deployment-level values via the same request context.
 	// UAPI_ENDPOINT serves as the default endpoint prefix (used when no
 	// region is specified); it defaults to the apac production environment.
 
@@ -64,12 +62,24 @@ func main() {
 	config.MaxIdleConnsPerHost = envInt("UAPI_MAX_IDLE_CONNS_PER_HOST", config.MaxIdleConnsPerHost)
 	// Instrument SOAP calls with the daemon's Prometheus collector; SDK
 	// consumers default to the no-op implementation.
-	config.Metrics = metrics.GetMetrics() // warm keep-alive pool per GDS host (capped by the global pool)
+	config.Metrics = metrics.GetMetrics()
 	// TLS certificate verification is on by default; only private
 	// environments (self-signed certificates) explicitly skip it via
 	// UAPI_SKIP_TLS_VERIFY=1.
 	config.SkipTLSVerify = envBool("UAPI_SKIP_TLS_VERIFY")
 	config.UserAgent = envString("UAPI_USER_AGENT", config.UserAgent)
+
+	mcpConfig, err := mcpgateway.FromEnvironment()
+	if err != nil {
+		log.Fatalf("Invalid MCP configuration: %v", err)
+	}
+	if mcpConfig.Enabled() {
+		// Share the daemon's structured logger across the REST and MCP paths.
+		config.Logger, err = logging.NewLogger(config.LogLevel, config.IsDevelopment)
+		if err != nil {
+			log.Fatalf("Failed to create MCP logger: %v", err)
+		}
+	}
 
 	// Create the service manager.
 	serviceManager, err := manager.NewServiceManager(config)
@@ -95,7 +105,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	// ---- Single HTTP port: operations endpoints + business API ----
+	// ---- Single HTTP port: operations endpoints, REST and optional MCP ----
 	// Operations endpoints (/health, /ready, /stats, /metrics) and business
 	// APIs (/api/*) share the same mux without path conflicts; deployments
 	// expose a single port and can split by path at the ingress / Service
@@ -167,6 +177,14 @@ func main() {
 	// passive has no WSDL/portType of its own; its booking/cancel
 	// capabilities are exposed through UniversalRecord.
 	api.NewPassiveHandler(universalFacade).RegisterRoutes(mux)
+	if mcpConfig.Enabled() {
+		mux.Handle("/mcp", mcpgateway.NewHandler(mcpConfig, version, config.Logger, mcpgateway.Facades{
+			Hotel:     hotelFacade,
+			Universal: universalFacade,
+			Util:      utilFacade,
+			System:    systemFacade,
+		}))
+	}
 
 	srv := &http.Server{Addr: ":" + *port, Handler: mux}
 
@@ -185,6 +203,20 @@ func main() {
 	log.Printf("Stats:             GET  http://localhost:%s/stats", *port)
 	log.Printf("Prometheus:        GET  http://localhost:%s/metrics", *port)
 	log.Printf("Business APIs:     POST http://localhost:%s/api/{domain}/{op}", *port)
+	if mcpConfig.Enabled() {
+		log.Printf("MCP Server:        enabled (Streamable HTTP)")
+		log.Printf("MCP Endpoint:      http://localhost:%s/mcp", *port)
+		log.Printf("MCP API keys:      %d configured (Bearer authentication)", len(mcpConfig.APIKeys))
+		region := mcpConfig.Region
+		if region == "" {
+			region = "default (UAPI_ENDPOINT)"
+		}
+		log.Printf("MCP Region:        %s", region)
+		log.Printf("MCP GDS auth:      configured")
+		log.Printf("MCP Origin app:    %s", mcpConfig.OriginApplication)
+	} else {
+		log.Printf("MCP Server:        disabled (UAPI_MCP_API_KEYS is not configured)")
+	}
 	if config.UserAgent != "" {
 		log.Printf("User-Agent:        %s", config.UserAgent)
 	}

@@ -1,13 +1,8 @@
-// Package requestctx carries per-HTTP-request caller configuration:
-//   - Authorization: the Travelport auth header supplied by the caller in the
-//     request headers, passed through to UAPI verbatim by the gateway.
-//   - Region: the region (americas / apac / emea) selected by the caller in
-//     the request headers, used to build the Production endpoint.
-//
-// Neither belongs in process-level global configuration: a single gateway
-// serving multiple Travelport accounts / regions requires each request to
-// carry its own values. They flow from the HTTP entry point through context
-// down to the SOAP calls in pkg/client.
+// Package requestctx carries the Travelport Authorization and Region for one
+// SOAP call chain. REST supplies them from request headers, SDK callers set
+// them directly, and MCP supplies its deployment-level configuration. The
+// values flow through context to pkg/client, allowing the same SOAP services
+// to handle requests with different upstream accounts and endpoints.
 package requestctx
 
 import (
@@ -39,7 +34,7 @@ var validProductionRegions = map[string]string{
 	"emea":     "emea",
 }
 
-// WithAuthorization stores the caller-supplied Authorization value in the
+// WithAuthorization stores the outbound Travelport Authorization value in the
 // context.
 func WithAuthorization(ctx context.Context, auth string) context.Context {
 	return context.WithValue(ctx, authKey, auth)
@@ -57,7 +52,7 @@ func Authorization(ctx context.Context) string {
 	return ""
 }
 
-// WithRegion stores the caller-supplied region in the context.
+// WithRegion stores the upstream region in the context.
 func WithRegion(ctx context.Context, region string) context.Context {
 	return context.WithValue(ctx, regionKey, region)
 }

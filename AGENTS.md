@@ -1,8 +1,8 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-This repository is a Go SDK / REST gateway for Travelport UAPI.
-- `cmd/`: runnable entrypoints (`daemon` is the REST+Admin server; `generator` scaffolds service packages; `generate` wraps gowsdl).
+This repository is a Go SDK, REST gateway and optional MCP server for Travelport UAPI.
+- `cmd/`: runnable entrypoints (`daemon` serves REST, MCP and operations endpoints; `generator` scaffolds service packages; `generate` wraps gowsdl).
 - `pkg/api/`: HTTP handler layer (generic `registerPortHandler` route registration, unified error responses).
 - `pkg/usecase/`: business facade layer (one facade per domain; hotel/universal contain real orchestration).
 - `pkg/client/`: SOAP transport (envelope build/parse, auth pass-through, observability client).
@@ -10,7 +10,9 @@ This repository is a Go SDK / REST gateway for Travelport UAPI.
 - `pkg/services/*`: domain SOAP service adapters (air/rail/vehicle/hotel/universal/...).
 - `pkg/requestctx/`, `pkg/trace/`: per-request auth/region context and trace_id propagation.
 - `pkg/generated/`: WSDL/XSD-generated code. Treat as generated artifacts.
-- `internal/`: internal-only infrastructure (`logging`, `metrics`).
+- `internal/mcpgateway/`: MCP authentication, tool registration, argument schemas and call logging.
+- `internal/metrics/`: Prometheus metrics.
+- `skills/travelport-mcp/`: Agent workflows, request/response examples and tool documentation.
 - `tools/airxsdgen/`: XSD→Go struct generator (regenerates `pkg/generated`).
 - `wsdl/`: upstream WSDL/XSD inputs.
 - `scripts/`: WSDL/XSD generation tooling.
@@ -22,7 +24,7 @@ This repository is a Go SDK / REST gateway for Travelport UAPI.
 - `make deps`: tidy and download Go dependencies.
 - `make wsdl`: regenerate all WSDL client code.
 - `make build`: build binaries into `bin/`.
-- `make test`: run test suite (`go test ./test/...`).
+- `make test`: run the full test suite (`go test ./...`).
 - `make lint`: run formatting check + `go vet`.
 - `make all`: full pipeline (deps, generation, build, test, lint).
 - `go test ./test/manager_test.go -v`: run focused tests.

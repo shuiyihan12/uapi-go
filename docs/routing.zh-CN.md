@@ -2,9 +2,11 @@
 
 **[English](./routing.md)** | 简体中文
 
-> 本表列出网关对外暴露的全部 HTTP 接口（共 **181** 个）。所有接口均为 `POST`，统一挂在 `/api` 前缀下，请求体为 JSON，响应为上游 SOAP 响应的强类型结构体（snake_case JSON）。
+> 本表列出网关对外暴露的全部 REST 业务接口（共 **181** 个）。所有接口均为 `POST`，统一挂在 `/api` 前缀下，请求体为 JSON，响应为上游 SOAP 响应的强类型结构体（camelCase JSON）。
 > 路由命名规则：`POST /api/<域>/<操作>`。
 > 标记为 **别名 → UniversalRecord** 的路由，由产品 Handler 代理到 `UniversalFacade`（详见 [`architecture.md` §4](./architecture.zh-CN.md)），底层按具体操作的 WSDL 端口绑定选择服务地址和 SOAPAction（例如酒店预订走 `HotelService`）。
+
+MCP 通过 `/mcp` 独立提供其中 16 个业务能力，工具名、REST 路径及请求响应类型见 [MCP 接口合同](../skills/travelport-mcp/references/contracts.md)。
 
 图例：
 - **上游服务**：该操作最终调用的 Travelport SOAP Service（`AirService` / `HotelService` / `RailService` / `VehicleService` / `UniversalRecordService` / `UProfileService` / `SharedBookingService` / `GdsQueueService` / `UtilService` / `SystemService` / `TerminalService`）。
