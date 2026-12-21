@@ -11,7 +11,9 @@
 
 ---
 
-## v0.55.7 (2026-12-22)
+## v0.55.8 (2026-12-22)
+
+The MCP release uses v0.55.8 because v0.55.7 had previously been published and its version tag was removed. Use v0.55.8 for new installations.
 
 ### Added
 
